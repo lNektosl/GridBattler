@@ -7,6 +7,7 @@ namespace App\Managers;
 use App\Factory\EntityFactory;
 use App\Services\GridService;
 use App\Model\Entity\Player;
+use App\Model\Action;
 
 class GameManager
 {
@@ -28,5 +29,29 @@ class GameManager
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
         return $grid;
+    }
+
+    public function processComands(array $data): void
+    {
+        $commands = $data['commands'] ?? [];
+
+        $p1Actions = [];
+        $p2Actions = [];
+
+        foreach ($commands as $command) {
+            $player = match ($command['player']) {
+                'player 1' => $this->p1,
+                'player 2' => $this->p2,
+                default => throw new \InvalidArgumentException('Unknown player')
+            };
+
+            $action = Action::constructFromArray($command, $player);
+
+            if ($player === $this->p1) {
+                $p1Actions[] = $action;
+            } else {
+                $p2Actions[] = $action;
+            }
+        }
     }
 }

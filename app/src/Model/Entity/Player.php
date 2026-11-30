@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace App\Model\Entity;
 
-use App\Events\EventBus;
-
 class Player extends Entity
 {
     private string $name;
     private int $endX;
     private int $endY;
-    private EventBus $bus;
 
-    public function __construct(string $name, EventBus $bus)
+    public function __construct(string $name)
     {
         parent::__construct();
         $this->name = $name;
-        $this->bus = $bus;
     }
 
     public function getName()

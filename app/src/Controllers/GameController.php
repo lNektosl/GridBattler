@@ -35,26 +35,12 @@ class GameController
         header('Content-Type: application/json');
 
         $data = json_decode(file_get_contents('php://input'), true);
-        $commands = $data['commands'] ?? [];
-
-        $p1Actions = [];
-        $p2Actions = [];
-
-        foreach ($commands as $command) {
-            $action = Action::constructFromArray($command);
-            if ($action->getPlayer() === 'player 1') {
-                $p1Actions[] = $action;
-            } elseif ($action->getPlayer() === 'player 2') {
-                $p2Actions[] = $action;
-            }
-        }
+        $this->gameManager->processComands($data);
 
 
         $response = [
             'success' => true,
-            'message' => 'Commands received successfully',
-            'p1Actions' => $p1Actions,
-            'p2Actions' => $p2Actions
+            'message' => 'Commands received successfully'
         ];
 
         echo json_encode($response);

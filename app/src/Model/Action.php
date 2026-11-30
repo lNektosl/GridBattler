@@ -2,14 +2,16 @@
 
 namespace App\Model;
 
+use App\Model\Entity\Player;
+
 class Action
 {
-    private string $player;
+    private Player $player;
     private string $commandName;
     private ?string $direction;
     private ?array $target;
 
-    public function __construct(string $player, string $commandName, ?string $direction, ?array $target)
+    public function __construct(Player $player, string $commandName, ?string $direction, ?array $target)
     {
         $this->player = $player;
         $this->commandName = $commandName;
@@ -17,7 +19,7 @@ class Action
         $this->target = $target;
     }
 
-    public function getPlayer(): string
+    public function getPlayer(): Player
     {
         return $this->player;
     }
@@ -36,9 +38,10 @@ class Action
         return $this->target;
     }
 
-    public static function constructFromArray(array $command): self
+    public static function constructFromArray(array $command, Player $player): self
     {
         $target = null;
+
         if ($command['target'] !== null) {
             $target = [
                 'x' => $command['target']['x'],
@@ -47,9 +50,9 @@ class Action
         }
 
         return new self(
-            $command['player'],
+            $player,
             $command['commandName'],
-            $command['direction']??null,
+            $command['direction'] ?? null,
             $target
         );
     }
