@@ -7,8 +7,8 @@ namespace App\Model\Entity;
 class Player extends Entity
 {
     private string $name;
-    private int $endX;
-    private int $endY;
+    private ?int $endX = null;
+    private ?int $endY = null;
 
     public function __construct(string $name)
     {
@@ -40,6 +40,31 @@ class Player extends Entity
     {
         $this->endX = $x;
         $this->endY = $y;
+    }
+
+    public function toArray(): array
+    {
+        return [
+            ...$this->baseToArray(),
+            'type' => 'player',
+            'name' => $this->name,
+            'endX' => $this->endX,
+            'endY' => $this->endY,
+        ];
+    }
+
+    public static function fromArray(array $data): self
+    {
+        $player = new self($data['name']);
+
+        $player->restoreBaseData($data);
+
+        $player->setEndXY(
+            $data['endX'],
+            $data['endY']
+        );
+
+        return $player;
     }
 
     public function __collision()

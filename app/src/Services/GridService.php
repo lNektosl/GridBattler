@@ -97,4 +97,30 @@ class GridService
         }
         return count($visited) > 2;
     }
+
+    public function gridToArray(array $grid): array
+    {
+        $result = [];
+
+        foreach ($grid as $x => $row) {
+            foreach ($row as $y => $tile) {
+                $result[$x][$y] = $tile->toArray();
+            }
+        }
+
+        return $result;
+    }
+
+    public function gridFromArray(array $data): array
+    {
+        $grid = [];
+
+        foreach ($data as $x => $row) {
+            foreach ($row as $y => $tileData) {
+                $grid[$x][$y] = Tile::fromArray($tileData);
+            }
+        }
+
+        return $grid;
+    }
 }

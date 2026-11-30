@@ -65,4 +65,8 @@ class Simulator
                 return null;        
         }
     }
+
+    public function getGrid():array{
+        return $this->grid;
+    }
 }

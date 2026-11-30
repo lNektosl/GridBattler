@@ -34,14 +34,14 @@ use App\Model\Tile;
                     <th><?= chr(65 + $y) ?></th>
                     <?php foreach ($row as $tile): ?>
                         <td class="tile">
-                            <?php if ($tile->getOccupant() !== null && $tile->getOccupant() instanceof Player): {
+                            <?php if (($tile->getOccupants()[0] ?? null) instanceof Player): {
                                     $players[] = [
-                                        'x' => $tile->getOccupant()->getX(),
-                                        'y' => $tile->getOccupant()->getY()
+                                        'x' => $tile->getOccupants()[0]->getX(),
+                                        'y' => $tile->getOccupants()[0]->getY()
                                     ];
                                 } ?>
                                 @
-                            <?php elseif ($tile->getOccupant() !== null && $tile->getOccupant() instanceof Cover): ?>
+                            <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Cover): ?>
                                 #
                             <?php else: ?>
                                 ~

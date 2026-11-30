@@ -17,7 +17,7 @@ class Bullet extends Entity
     }
 
 
-    public function setEndXY(int $endX,int  $endY): void
+    public function setEndXY(int $endX, int  $endY): void
     {
         $this->endX = $endX;
         $this->endY = $endY;
@@ -31,6 +31,28 @@ class Bullet extends Entity
     public function getEndY(): int
     {
         return $this->endY;
+    }
+
+    public function toArray(): array
+    {
+        return [
+            ...$this->baseToArray(),
+            'type' => 'bullet',
+            'endX' => $this->endX,
+            'endY' => $this->endY,
+        ];
+    }
+
+    public static function fromArray(array $data): self
+    {
+        $bullet = new self(
+            $data['endX'],
+            $data['endY']
+        );
+
+        $bullet->restoreBaseData($data);
+
+        return $bullet;
     }
 
     public function __collision()

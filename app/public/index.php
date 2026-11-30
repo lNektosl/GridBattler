@@ -6,6 +6,11 @@ use App\Services\GridService;
 use FastRoute\RouteCollector;
 use function FastRoute\simpleDispatcher;
 
+
+//Start Session
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 /**
  * Define the routes for the application.
  */

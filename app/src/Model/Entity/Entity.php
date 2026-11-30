@@ -35,5 +35,23 @@ abstract class Entity
         return $this->y;
     }
 
+    public function baseToArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'x' => $this->x,
+            'y' => $this->y,
+        ];
+    }
+
+
+    public function restoreBaseData(array $data): void
+    {
+        $this->id = $data['id'];
+        $this->setXY($data['x'], $data['y']);
+    }
+
+    abstract public function toArray(): array;
+
     abstract public function __collision();
 }

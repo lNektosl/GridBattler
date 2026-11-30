@@ -29,6 +29,7 @@ class GameManager
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
         $this->simulator = new Simulator($grid);
+        $this->saveGameState();
         return $grid;
     }
 
@@ -56,6 +57,18 @@ class GameManager
             }
         }
         $result = $this->simulator->simulate($p1Actions, $p2Actions);
+        $this->SaveGameState();
         return $result;
+    }
+
+    private function saveGameState(): void
+    {
+        $_SESSION['game'] = [
+            'grid' => $this->gridService->gridToArray(
+                $this->simulator->getGrid()
+            ),
+            'p1Id' => $this->p1->getId(),
+            'p2Id' => $this->p2->getId()
+        ];
     }
 }
