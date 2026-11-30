@@ -36,7 +36,7 @@ class Player extends Entity
         return $this->endY;
     }
 
-    public function setEndXY(int $x, int $y)
+    public function setEndXY(?int $x, ?int $y)
     {
         $this->endX = $x;
         $this->endY = $y;
@@ -66,6 +66,8 @@ class Player extends Entity
 
         return $player;
     }
+
+    
 
     public function __collision()
     {

@@ -16,6 +16,9 @@ class GameController
 
     public function index($vars = [])
     {
+        if (isset($_SESSION['game'])) {
+            unset($_SESSION['game']);
+        }
         require __DIR__ . '/../Views/players.php';
     }
 
@@ -30,13 +33,19 @@ class GameController
         require __DIR__ . '/../Views/game.php';
     }
 
-    public function processCommands()
-    {
-        header('Content-Type: application/json');
+public function processCommands()
+{
+    header('Content-Type: application/json');
 
-        $data = json_decode(file_get_contents('php://input'), true);
+    try {
+        $data = json_decode(
+            file_get_contents('php://input'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
         $result = $this->gameManager->processComands($data);
-
 
         $response = [
             'success' => true,
@@ -44,6 +53,15 @@ class GameController
             'result' => $result
         ];
 
-        echo json_encode($response);
+        echo json_encode($response, JSON_THROW_ON_ERROR);
+
+    } catch (\Throwable $e) {
+        http_response_code(500);
+
+        echo json_encode([
+            'success' => false,
+            'message' => $e->getMessage()
+        ]);
     }
+}
 }

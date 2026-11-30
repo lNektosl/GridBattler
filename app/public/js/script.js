@@ -220,20 +220,24 @@ async function sendCommandsToServer(commands) {
                 commands: commands
             })
         });
-
         const text = await response.text();
 
         console.log("Actual output:", text);
 
-        const data = JSON.parse(text);
-        console.log("Actual output: " + text);
+        let data;
+
+        try {
+            data = JSON.parse(text);
+        } catch (error) {
+            console.error("Invalid JSON response from server:", text);
+            return;
+        }
 
         if (!response.ok) {
             throw new Error(data.message);
         }
 
-        console.log('Player 1 actions:', data.p1Actions);
-        console.log('Player 2 actions:', data.p2Actions);
+        console.log('Simulation result:', data.result);
 
         if (data.success) {
             allCommands.length = 0;

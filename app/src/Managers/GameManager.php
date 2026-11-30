@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Managers;
 
-use App\Factory\EntityFactory;
 use App\Services\GridService;
 use App\Model\Entity\Player;
 use App\Model\Action;
 use App\Simulator\Simulator;
+use RuntimeException;
 
 class GameManager
 {
@@ -24,6 +24,10 @@ class GameManager
 
     public function startGame(string $p1Name, string $p2Name): array
     {
+        if (isset($_SESSION['game'])) {
+            $this->recoverGame();
+            return $this->simulator->getGrid();
+        }
         $this->p1 = new Player($p1Name);
         $this->p2 = new Player($p2Name);
         $grid = $this->gridService->createNewGrid(6, 6);
@@ -35,6 +39,7 @@ class GameManager
 
     public function processComands(array $data): array
     {
+        $this->recoverGame();
         $result = [];
         $commands = $data['commands'] ?? [];
 
@@ -70,5 +75,39 @@ class GameManager
             'p1Id' => $this->p1->getId(),
             'p2Id' => $this->p2->getId()
         ];
+    }
+
+    private function recoverGame(): void
+    {
+        $game = $_SESSION['game'];
+        $grid = $this->gridService->gridFromArray($game['grid']);
+        $playerHolder = null;
+        $playerHolder2 = null;
+
+        foreach ($grid as $row) {
+            foreach ($row as $tile) {
+                $occupant = $tile->getOccupants()[0] ?? null;
+
+                if (!$occupant instanceof Player) {
+                    continue;
+                }
+
+                if ($occupant->getId() === $game['p1Id']) {
+                    $playerHolder = $occupant;
+                }
+
+                if ($occupant->getId() === $game['p2Id']) {
+                    $playerHolder2 = $occupant;
+                }
+            }
+        }
+        if ($playerHolder === null || $playerHolder2 === null) {
+            throw new RuntimeException("No Players?");
+        }
+
+        $this->p1 = $playerHolder;
+        $this->p2 = $playerHolder2;
+
+        $this->simulator = new Simulator($grid);
     }
 }
