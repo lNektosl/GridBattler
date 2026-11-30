@@ -8,26 +8,27 @@ use App\Factory\EntityFactory;
 use App\Services\GridService;
 use App\Model\Entity\Player;
 use App\Model\Action;
+use App\Simulator\Simulator;
 
 class GameManager
 {
     private Player $p1;
     private Player $p2;
     private GridService $gridService;
-    private EntityFactory $factory;
+    private Simulator $simulator;
 
-    public function __construct(GridService $gridService, EntityFactory $factory)
+    public function __construct(GridService $gridService)
     {
         $this->gridService = $gridService;
-        $this->factory = $factory;
     }
 
     public function startGame(string $p1Name, string $p2Name): array
     {
-        $this->p1 = $this->factory->CreatePlayer($p1Name);
-        $this->p2 = $this->factory->CreatePlayer($p2Name);
+        $this->p1 = new Player($p1Name);
+        $this->p2 = new Player($p2Name);
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
+        $this->simulator = new Simulator($grid);
         return $grid;
     }
 

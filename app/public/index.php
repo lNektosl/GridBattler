@@ -32,18 +32,15 @@ $routeInfo = $dispatcher->dispatch($httpMethod, $uri);
 // Infrastructure
 $eventBus = new App\Events\EventBus();
 
-// Factories
-$entityFactory = new App\Factory\EntityFactory($eventBus);
 
 // Services
 $gridService = new App\Services\GridService(
-    $entityFactory
 );
 
 // Manager
 
 $gameManager = new App\Managers\GameManager(
-    $gridService, $entityFactory
+    $gridService
 );
 
 // Controllers
