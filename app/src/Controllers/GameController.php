@@ -35,12 +35,13 @@ class GameController
         header('Content-Type: application/json');
 
         $data = json_decode(file_get_contents('php://input'), true);
-        $this->gameManager->processComands($data);
+        $result = $this->gameManager->processComands($data);
 
 
         $response = [
             'success' => true,
-            'message' => 'Commands received successfully'
+            'message' => 'Commands received successfully',
+            'result' => $result
         ];
 
         echo json_encode($response);

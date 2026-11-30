@@ -32,8 +32,9 @@ class GameManager
         return $grid;
     }
 
-    public function processComands(array $data): void
+    public function processComands(array $data): array
     {
+        $result = [];
         $commands = $data['commands'] ?? [];
 
         $p1Actions = [];
@@ -54,5 +55,7 @@ class GameManager
                 $p2Actions[] = $action;
             }
         }
+        $result = $this->simulator->simulate($p1Actions, $p2Actions);
+        return $result;
     }
 }

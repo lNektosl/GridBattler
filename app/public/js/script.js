@@ -221,7 +221,12 @@ async function sendCommandsToServer(commands) {
             })
         });
 
-        const data = await response.json();
+        const text = await response.text();
+
+        console.log("Actual output:", text);
+
+        const data = JSON.parse(text);
+        console.log("Actual output: " + text);
 
         if (!response.ok) {
             throw new Error(data.message);
