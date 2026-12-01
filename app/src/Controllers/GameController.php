@@ -30,38 +30,38 @@ class GameController
         $player2 = $data['player2'] ?? null;
 
         $grid = $this->gameManager->startGame($player1, $player2);
-        require __DIR__ . '/../Views/game.php';
+        require __DIR__ . '/../Views/terminal_game.php';
     }
 
-public function processCommands()
-{
-    header('Content-Type: application/json');
+    public function processCommands()
+    {
+        header('Content-Type: application/json');
 
-    try {
-        $data = json_decode(
-            file_get_contents('php://input'),
-            true,
-            512,
-            JSON_THROW_ON_ERROR
-        );
+        try {
+            $data = json_decode(
+                file_get_contents('php://input'),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
 
-        $result = $this->gameManager->processComands($data);
+            $result = $this->gameManager->processComands($data);
 
-        $response = [
-            'success' => true,
-            'message' => 'Commands received successfully',
-            'result' => $result
-        ];
+            $response = [
+                'success' => true,
+                'message' => 'Commands received successfully',
+                'result' => $result
+            ];
 
-        echo json_encode($response, JSON_THROW_ON_ERROR);
+            echo json_encode($response, JSON_THROW_ON_ERROR);
 
-    } catch (\Throwable $e) {
-        http_response_code(500);
+        } catch (\Throwable $e) {
+            http_response_code(500);
 
-        echo json_encode([
-            'success' => false,
-            'message' => $e->getMessage()
-        ]);
+            echo json_encode([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
     }
-}
 }

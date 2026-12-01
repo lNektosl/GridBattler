@@ -1,0 +1,177 @@
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #000000;
+    color: #ffffff;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+}
+
+
+
+
+.content {
+    margin-top: 5vh;
+    width: 100%;
+    padding: 0 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3vh;
+
+    box-sizing: border-box;
+}
+
+
+
+
+.topSection_container,
+.output_container,
+.input_container {
+    width: 100%;
+    flex-shrink: 0;
+
+    outline: 2px solid #60aff4;
+    outline-offset: 4px;
+
+    box-sizing: border-box;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.topSection_container {
+    height: 40vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.output_container {
+    height: 30vh;
+}
+
+.input_container {
+    height: 10vh;
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 8px;
+}
+
+.output,
+.input {
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    resize: none;
+    padding: 10px;
+    box-sizing: border-box;
+    font-family: monospace;
+}
+
+.input {
+    flex: 1;
+}
+
+.output {
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#submit {
+    align-self: center;
+    height: 70%;
+    padding: 0 20px;
+
+    background: transparent;
+    color: #60aff4;
+    border: 1px solid #60aff4;
+    border-radius: 6px;
+
+    font-family: monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#submit:hover {
+    background: #60aff4;
+    color: #000;
+    box-shadow: 0 0 10px rgba(96, 175, 244, 0.5);
+}
+
+#submit:active {
+    background: #398acb;
+    transform: scale(0.96);
+}
+
+#submit:focus {
+    outline: none;
+}
+
+
+.game-grid {
+    width: min(100%, 40vh);
+    aspect-ratio: 1 / 1;
+
+    table-layout: fixed;
+    margin: 0;
+
+    color: #ffffff;
+    background: transparent;
+
+    text-align: center;
+    border-collapse: collapse;
+}
+
+.game-grid th,
+.game-grid td {
+    padding: 0;
+    vertical-align: middle;
+}
+
+.game-grid th {
+    border: 1px dotted #60aff4;
+}
+
+.game-grid th {
+    color: #60aff4;
+    font-weight: normal;
+}
+
+.game-grid td {
+    color: #ffffff;
+    border: none;
+}
+
+.output-message {
+    margin: 0;
+}
+
+.output-error {
+    color: #ff4d4d;
+}
+
+.output-success {
+    color: #00ff88;
+}
+
+.output-info {
+    color: #60aff4;
+}

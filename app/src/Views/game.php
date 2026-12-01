@@ -35,11 +35,11 @@ use App\Model\Tile;
                     <?php foreach ($row as $tile): ?>
                         <td class="tile">
                             <?php if (($tile->getOccupants()[0] ?? null) instanceof Player): {
-                                    $players[] = [
-                                        'x' => $tile->getOccupants()[0]->getX(),
-                                        'y' => $tile->getOccupants()[0]->getY()
-                                    ];
-                                } ?>
+                                $players[] = [
+                                    'x' => $tile->getOccupants()[0]->getX(),
+                                    'y' => $tile->getOccupants()[0]->getY()
+                                ];
+                            } ?>
                                 @
                             <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Cover): ?>
                                 #

@@ -15,7 +15,6 @@ if (session_status() === PHP_SESSION_NONE) {
  * Define the routes for the application.
  */
 $dispatcher = simpleDispatcher(function (RouteCollector $r) {
-    $r->addRoute('GET', '/', ['App\Controllers\HomeController', 'home']);
     $r->addRoute('GET', '/hello/{name}', ['App\Controllers\HelloController', 'greet']);
     $r->addRoute('GET', '/game', ['App\Controllers\GameController', 'index']);
     $r->addRoute('POST', '/game/start', ['App\Controllers\GameController', 'gameStart']);
