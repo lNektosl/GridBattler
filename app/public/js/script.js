@@ -6,15 +6,18 @@ players.forEach((player) => {
 
 const table = document.getElementById('gameTable');
 
-const p1 = table.rows[players[0].x + 1].cells[players[0].y + 1];
-const p2 = table.rows[players[1].x + 1].cells[players[1].y + 1];
+let p2 = table.rows[players[0].x + 1].cells[players[0].y + 1];
+let p1 = table.rows[players[1].x + 1].cells[players[1].y + 1];
 
 const commandHistory = [];
 const allCommands = [];
 let historyIndex = -1;
+let events = [];
 const MAX_HISTORY = 10;
 const PLAYER1 = 'player 1';
 const PLAYER2 = 'player 2';
+const P1COLOR = 'red';
+const P2COLOR = 'green';
 
 const ERROR = "error";
 const INFO = "info";
@@ -23,8 +26,8 @@ const COMMANDS_LIMMIT = 5;
 
 
 
-p1.style.color = 'red';
-p2.style.color = 'green';
+p1.style.color = P1COLOR;
+p2.style.color = P2COLOR;
 
 const commandLabel = document.getElementById('commandLabel');
 const commandInput = document.getElementById('command');
@@ -110,7 +113,7 @@ function executeCommand(commandName, args) {
                 return;
             }
             const direction = args[0].toLowerCase();
-            if (direction !== 'n' && direction !== 'e' && direction !== 'w' && direction !== 's') {
+            if (direction !== 'u' && direction !== 'l' && direction !== 'r' && direction !== 'd') {
                 addMessage(`Invalid move argument: ${args[0]}`, ERROR);
                 return;
             }
@@ -156,7 +159,7 @@ function executeCommand(commandName, args) {
                 return;
             }
             addMessage('Available commands:', INFO);
-            addMessage('move(direction) - Move in the specified direction (n, e, s, w)', INFO);
+            addMessage('move(direction) - Move in the specified direction (u, l, r, d)', INFO);
             addMessage('shoot(x, y) - Shoot at the specified coordinates (e.g., shoot(A, 1))', INFO);
             addMessage('wait() - Wait for the next turn', INFO);
             addMessage('help() - Show this help message', INFO);
@@ -242,6 +245,8 @@ async function sendCommandsToServer(commands) {
 
         try {
             data = JSON.parse(text);
+            events = data.result.flat();
+            renderResult(events);
         } catch (error) {
             console.error("Invalid JSON response from server:", text);
             return;
@@ -261,6 +266,63 @@ async function sendCommandsToServer(commands) {
         console.error('Error sending commands:', error);
     }
 }
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function renderResult(events) {
+
+    for (let i = 0; i < events.length; i++) {
+        const e = events[i];
+
+        if (e.target.type !== 'player') continue;
+
+        const [fromX, fromY] = e.from;
+        const [toX, toY] = e.to;
+
+        const playerNum = e.target.playerNum;
+
+        clearTile(fromX, fromY);
+
+        if (!e.destroyed) {
+            movePlayer(toX, toY, playerNum);
+        }
+
+        const nextEvent = events[i + 1];
+
+        if (
+            playerNum === 2 ||
+            (nextEvent && nextEvent.target.playerNum === 1)
+        ) {
+            await sleep(1000);
+        }
+    }
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function clearTile(x, y) {
+    x++;
+    y++;
+    table.rows[x].cells[y].textContent = '~';
+    table.rows[x].cells[y].style.color = 'white';
+}
+
+function movePlayer(x, y, num) {
+    x++;
+    y++;
+    table.rows[x].cells[y].textContent = '@';
+
+    if (num === 1) {
+        table.rows[x].cells[y].style.color = P1COLOR;
+    } else {
+        table.rows[x].cells[y].style.color = P2COLOR;
+    }
+}
+
 
 function addMessage(message, type) {
     const line = document.createElement('div');

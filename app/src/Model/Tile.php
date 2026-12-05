@@ -9,28 +9,32 @@ use App\Model\Entity\Cover;
 
 class Tile
 {
-    private array $occupant = [];
+    private array $occupants = [];
 
     public function __construct(?Entity $occupant = null)
     {
         if ($occupant !== null) {
-            $this->occupant[] = $occupant;
+            $this->occupants[] = $occupant;
         }
     }
 
     public function isOccupied(): bool
     {
-        return !empty($this->occupant);
+        return !empty($this->occupants);
     }
 
     public function setOccupant(?Entity $entity): void
     {
-        $this->occupant = $entity === null ? [] : [$entity];
+        $this->occupants = $entity === null ? [] : [$entity];
+    }
+
+    public function clearOccupant(): void{
+        $this->occupants = [];
     }
 
     public function getOccupants(): array
     {
-        return $this->occupant;
+        return $this->occupants;
     }
 
     public function toArray(): array
@@ -38,7 +42,7 @@ class Tile
         return [
             'occupant' => array_map(
                 fn(Entity $entity) => $entity->toArray(),
-                $this->occupant
+                $this->occupants
             )
         ];
     }

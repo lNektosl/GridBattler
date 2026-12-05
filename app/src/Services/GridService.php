@@ -61,13 +61,13 @@ class GridService
 
     public function placePlayers(array $grid, Player $p1, Player $p2)
     {
-        $p1y = rand(0, count($grid[0]) - 1);
-        $grid[0][$p1y]->setOccupant($p1);
-        $p1->setXY(0, $p1y);
-
         $p2y = rand(0, count($grid[0]) - 1);
-        $grid[count($grid[0]) - 1][$p2y]->setOccupant($p2);
-        $p2->setXY(count($grid[0]) - 1, $p2y);
+        $grid[0][$p2y]->setOccupant($p2);
+        $p2->setXY(0, $p2y);
+
+        $p1y = rand(0, count($grid[0]) - 1);
+        $grid[count($grid[0]) - 1][$p1y]->setOccupant($p1);
+        $p1->setXY(count($grid[0]) - 1, $p1y);
     }
 
     public function isThereMoreThanNeighbout(int $x, int $y): bool

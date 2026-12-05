@@ -9,6 +9,7 @@ abstract class Entity
     protected string $id;
     private int $x;
     private int $y;
+    protected $destroyed;
 
     public function __construct()
     {
@@ -41,6 +42,7 @@ abstract class Entity
             'id' => $this->id,
             'x' => $this->x,
             'y' => $this->y,
+            'destroyed' => $this->destroyed,
         ];
     }
 
@@ -49,6 +51,7 @@ abstract class Entity
     {
         $this->id = $data['id'];
         $this->setXY($data['x'], $data['y']);
+        $this->destroyed = $data['destroyed'];
     }
 
     abstract public function toArray(): array;

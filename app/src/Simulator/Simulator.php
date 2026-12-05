@@ -9,7 +9,9 @@ use App\Model\DTO\ActionDTO;
 use App\Model\DTO\EntityDTO;
 use App\Model\DTO\EntityType;
 use App\Model\Action;
+use App\Model\Entity\Entity;
 use App\Model\Entity\Player;
+use App\Model\Tile;
 
 class Simulator
 {
@@ -50,9 +52,74 @@ class Simulator
         return $result;
     }
 
-    private function wait(Action $action,int $playerNum): ActionDTO
+    private function wait(Action $action, int $playerNum): ActionDTO
     {
         $player = $action->getPlayer();
+        $cor = [$player->getX(), $player->getY()];
+        return $this->buildActionDTOFromPlayer($player, $playerNum, $cor, $cor, false);
+    }
+
+    private function movePlayer(Action $action, int $playerNum): ActionDTO
+    {
+        $player = $action->getPlayer();
+        $inX = $player->getX();
+        $inY = $player->getY();
+        $curX = $player->getX();
+        $curY = $player->getY();
+        $currentTile = $this->grid[$curX][$curY];
+        $direction = $action->getDirection();
+        if ($direction === null) {
+            throw new \Exception("no direction given");
+        }
+        $direction = strtolower($direction);
+
+        switch ($direction) {
+            case "u":
+                $curX--;
+                break;
+            case "d":
+                $curX++;
+                break;
+            case "l":
+                $curY--;
+                break;
+            case "r":
+                $curY++;
+                break;
+            default:
+                throw new \Exception("Unknown direction");
+        }
+        if (
+            !isset($this->grid[$curX]) ||
+            !isset($this->grid[$curX][$curY])
+        ) {
+            return $this->wait($action, $playerNum);
+        }
+        $nextTile = $this->grid[$curX][$curY];
+        if ($nextTile->isOccupied()) {
+            $occupants = $nextTile->getOccupants();
+            foreach ($occupants as $occupant) {
+                if ($occupant instanceof Cover) {
+                    return $this->wait($action, $playerNum);
+                }
+                if ($occupant instanceof Bullet) {
+                    $player->setXY($curX, $curY);
+                    $currentTile->clearOccupant();
+                    $player->__collision();
+                    $occupant->__collision();
+                    return $this->buildActionDTOFromPlayer($player, $playerNum, [$inX, $inY], [$curX, $curY], true);
+                }
+            }
+        }
+        $player->setXY($curX, $curY);
+        $currentTile->clearOccupant();
+        $nextTile->setOccupant($player);
+        return $this->buildActionDTOFromPlayer($player, $playerNum, [$inX, $inY], [$curX, $curY], false);
+    }
+
+    private function buildActionDTOFromPlayer(Player $player, int $playerNum, array $from, array $to, bool $destroyed): ActionDTO
+    {
+
         $entity = new EntityDTO(
             $player->getName(),
             EntityType::Player->value,
@@ -60,9 +127,9 @@ class Simulator
         );
         return new ActionDTO(
             $entity,
-            [$player->getX(), $player->getY()],
-            [$player->getX(), $player->getY()],
-            false
+            $from,
+            $to,
+            $destroyed
         );
     }
 
@@ -71,6 +138,8 @@ class Simulator
         switch ($action->getCommandName()) {
             case "wait":
                 return $this->wait($action, $playerNum);
+            case "move":
+                return $this->movePlayer($action, $playerNum);
             default:
                 return null;
         }

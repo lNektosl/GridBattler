@@ -57,6 +57,6 @@ class Bullet extends Entity
 
     public function __collision()
     {
-        echo "Boom";
+        $this->destroyed = true;
     }
 }

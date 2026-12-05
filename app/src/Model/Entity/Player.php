@@ -71,6 +71,6 @@ class Player extends Entity
 
     public function __collision()
     {
-        echo "Collision detected for player: " . $this->name;
+        $this->destroyed = true;
     }
 }
