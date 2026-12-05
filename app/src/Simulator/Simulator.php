@@ -17,8 +17,6 @@ use App\Model\Tile;
 class Simulator
 {
     private Bullet $bullets;
-    private ?ActionDTO $p1Action;
-    private ?ActionDTO $p2Action;
     private Player $player1;
     private Player $player2;
     private array $grid;
@@ -37,29 +35,29 @@ class Simulator
             return $result;
         }
         for ($i = 0; $i < count($p1Actions); $i++) {
+            $fromP1 = $this->player1->getCoordinate();
+            $fromP2 = $this->player2->getCoordinate();
             $this->calculateEndCoordinates($p1Actions[$i]);
             $this->calculateEndCoordinates($p2Actions[$i]);
 
+            $this->validateAction($p1Actions[$i]);
+            $this->validateAction($p2Actions[$i]);
 
-            $this->p1Action = $this->processAction($p1Actions[$i], 1);
-            $this->p2Action = $this->processAction($p2Actions[$i], 2);
+            $this->executeAction($p1Actions[$i]);
+            $this->executeAction($p2Actions[$i]);
 
+            $this->checkCollision($this->player1);
+            $this->checkCollision($this->player2);
 
-            if ($this->p1Action === null || $this->p2Action === null) {
-                continue;
-            }
-            if ($this->player1->getCoordinate() === $this->player2->getCoordinate()) {
-                $this->p1Action->destroyed = true;
-                $this->p2Action->destroyed = true;
+            $p1Action = $this->buildActionDTOFromPlayer($this->player1, 1, $fromP1);
+            $p2Action = $this->buildActionDTOFromPlayer($this->player2, 2, $fromP2);
 
-                $this->player1->__collision();
-                $this->player2->__collision();
-            }
             $result[] = [
-                $this->p1Action,
-                $this->p2Action
+                $p1Action,
+                $p2Action
             ];
-            if ($this->p1Action->destroyed || $this->p2Action->destroyed) {
+
+            if ($this->player1->isDestroyed() || $this->player2->isDestroyed()) {
                 break;
             }
         }
@@ -78,73 +76,75 @@ class Simulator
         }
     }
 
-    private function wait(Action $action, int $playerNum): ActionDTO
+    private function validateAction(Action $action): void
     {
         $player = $action->getPlayer();
-        return $this->buildActionDTOFromPlayer($player, $playerNum, $player->getCoordinate(), $player->getCoordinate(), false);
-    }
-
-    private function movePlayer(Action $action, int $playerNum): ActionDTO
-    {
-        $player = $action->getPlayer();
-        $from = $player->getCoordinate();
-        $currentTile = $this->grid[$player->getX()][$player->getY()];
 
         if (
             !isset($this->grid[$player->getEndX()]) ||
             !isset($this->grid[$player->getEndX()][$player->getEndY()])
         ) {
             $player->declineMove();
-            return $this->wait($action, $playerNum);
+            return;
         }
-        $nextTile = $this->grid[$player->getEndX()][$player->getEndY()];
-        if ($nextTile->isOccupied()) {
-            $occupants = $nextTile->getOccupants();
-            foreach ($occupants as $occupant) {
-                if ($occupant instanceof Cover) {
-                    $player->declineMove();
-                    return $this->wait($action, $playerNum);
-                }
-                if ($occupant instanceof Bullet) {
-                    $player->__collision();
-                    $occupant->__collision();
-                    return $this->buildActionDTOFromPlayer(
-                        $player,
-                        $playerNum,
-                        $from,
-                        $player->acceptMoveAndReturnCoordinates(),
-                        true
-                    );
-                }
-                if ($occupant instanceof Player) {
-                    if ($this->player1->getEndCoordinate() === $this->player2->getEndCoordinate()) {
-                        $player->__collision();
-                        $occupant->__collision();
-                        return $this->buildActionDTOFromPlayer(
-                            $player,
-                            $playerNum,
-                            $from,
-                            $player->acceptMoveAndReturnCoordinates(),
-                            true
-                        );
-                    }
 
-                }
+        $nextTile = $this->grid[$player->getEndX()][$player->getEndY()];
+        $occupants = $nextTile->getOccupants();
+        foreach ($occupants as $occupant) {
+            if ($occupant instanceof Cover) {
+                $player->declineMove();
+                return;
             }
         }
-        $currentTile->clearOccupant([$player]);
-        $nextTile->setOccupant($player);
-
-        return $this->buildActionDTOFromPlayer(
-            $player,
-            $playerNum,
-            $from,
-            $player->acceptMoveAndReturnCoordinates(),
-            false
-        );
     }
 
-    private function buildActionDTOFromPlayer(Player $player, int $playerNum, array $from, array $to, bool $destroyed): ActionDTO
+    private function executeAction(Action $action): void
+    {
+        switch ($action->getCommandName()) {
+            case "wait":
+                break;
+            case "move":
+                $this->movePlayer($action);
+                break;
+            default:
+                return;
+        }
+
+    }
+
+    private function checkCollision(Player $player): void
+    {
+        $tile = $this->grid[$player->getX()][$player->getY()];
+
+        foreach ($tile->getOccupants() as $occupant) {
+            if ($occupant === $player) {
+                continue;
+            }
+
+            if ($occupant instanceof Bullet) {
+                $player->__collision();
+                $occupant->__collision();
+            }
+
+            if ($occupant instanceof Player) {
+                $player->__collision();
+                $occupant->__collision();
+            }
+        }
+    }
+
+
+    private function movePlayer(Action $action): void
+    {
+        $player = $action->getPlayer();
+        $tile = $this->grid[$player->getX()][$player->getY()];
+        $nextTile = $this->grid[$player->getEndX()][$player->getEndY()];
+        $player->acceptMove();
+        $tile->clearOccupant([$player]);
+        $nextTile->addOccupant($player);
+    }
+
+    private function buildActionDTOFromPlayer(Player $player, int $playerNum, array $from): ActionDTO
     {
 
         $entity = new EntityDTO(
@@ -155,21 +155,9 @@ class Simulator
         return new ActionDTO(
             $entity,
             $from,
-            $to,
-            $destroyed
+            $player->getCoordinate(),
+            $player->isDestroyed(),
         );
-    }
-
-    private function processAction(Action $action, int $playerNum): ?ActionDTO
-    {
-        switch ($action->getCommandName()) {
-            case "wait":
-                return $this->wait($action, $playerNum);
-            case "move":
-                return $this->movePlayer($action, $playerNum);
-            default:
-                return null;
-        }
     }
 
     public function getGrid(): array

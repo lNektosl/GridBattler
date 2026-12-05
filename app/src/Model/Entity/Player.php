@@ -67,13 +67,15 @@ class Player extends Entity
         return $player;
     }
 
-    public function attemptToMove(string $direction){
-          switch ($direction) {
+    public function attemptToMove(string $direction)
+    {
+        #todo Some bug with movement
+        switch ($direction) {
             case "u":
-                $this->endX++;
+                $this->endX--;
                 break;
             case "d":
-                $this->endX--;
+                $this->endX++;
                 break;
             case "l":
                 $this->endY++;
@@ -91,10 +93,16 @@ class Player extends Entity
         return [$this->endX, $this->endY];
     }
 
-    public function declineMove(){
+    public function declineMove()
+    {
         $this->setEndXY($this->x, $this->y);
     }
-    public function acceptMoveAndReturnCoordinates():array{
+    public function acceptMove()
+    {
+        $this->setXY($this->endX, $this->endY);
+    }
+    public function acceptMoveAndReturnCoordinates(): array
+    {
         $this->setXY($this->endX, $this->endY);
         return [$this->endX, $this->endY];
     }

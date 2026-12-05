@@ -35,7 +35,12 @@ class Tile
 
     public function clearOccupant(array $remove): void
     {
-        $this->occupants = array_diff($this->occupants, $remove);
+        $this->occupants = array_values(
+            array_filter(
+                $this->occupants,
+                fn(Entity $occupant) => !in_array($occupant, $remove, true)
+            )
+        );
     }
 
     public function getOccupants(): array
