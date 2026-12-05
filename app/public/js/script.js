@@ -245,8 +245,7 @@ async function sendCommandsToServer(commands) {
 
         try {
             data = JSON.parse(text);
-            events = data.result.flat();
-            renderResult(events);
+            renderResult(data);
         } catch (error) {
             console.error("Invalid JSON response from server:", text);
             return;
@@ -267,37 +266,29 @@ async function sendCommandsToServer(commands) {
     }
 }
 
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function renderResult(events) {
-
-    for (let i = 0; i < events.length; i++) {
-        const e = events[i];
-
-        if (e.target.type !== 'player') continue;
-
-        const [fromX, fromY] = e.from;
-        const [toX, toY] = e.to;
-
-        const playerNum = e.target.playerNum;
-
-        clearTile(fromX, fromY);
-
-        if (!e.destroyed) {
-            movePlayer(toX, toY, playerNum);
+function renderResult(data) {
+    events = data.actions.flat();
+    events.forEach(e => {
+        const type = e.target.type;
+        const from = e.from;
+        const to = e.to;
+        const destroyed = e.destroyed;
+        if (type == 'player') {
+            const playerNum = e.target.playerNum;
+            clearTile(from[0], from[1]);
+            if (!destroyed) {
+                movePlayer(to[0], to[1], playerNum);
+            }
         }
-
-        const nextEvent = events[i + 1];
-
-        if (
-            playerNum === 2 ||
-            (nextEvent && nextEvent.target.playerNum === 1)
-        ) {
-            await sleep(1000);
-        }
+    });
+    if (data.winner){
+        console.log(winner);
     }
+
+    if(data.tie){
+        console.log("Draw!");
+    }
+
 }
 
 function sleep(ms) {

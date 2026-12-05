@@ -39,7 +39,6 @@ class Simulator
             if ($this->p1Action === null || $this->p2Action === null) {
                 continue;
             }
-
             if ($this->p1Action->to === $this->p2Action->to) {
                 $this->p1Action->destroyed = true;
                 $this->p2Action->destroyed = true;
@@ -48,6 +47,9 @@ class Simulator
                 $this->p1Action,
                 $this->p2Action
             ];
+            if ($this->p1Action->destroyed || $this->p2Action->destroyed) {
+                break;
+            }
         }
         return $result;
     }

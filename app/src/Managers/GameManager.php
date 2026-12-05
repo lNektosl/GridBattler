@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Managers;
 
+use App\Model\DTO\EntityDTO;
+use App\Model\DTO\EntityType;
 use App\Services\GridService;
 use App\Model\Entity\Player;
 use App\Model\Action;
 use App\Simulator\Simulator;
+use App\Model\DTO\GameAnswerDTO;
 use RuntimeException;
 
 class GameManager
@@ -37,11 +40,13 @@ class GameManager
         return $grid;
     }
 
-    public function processComands(array $data): array
+    public function processComands(array $data): GameAnswerDTO
     {
         $this->recoverGame();
         $result = [];
         $commands = $data['commands'] ?? [];
+        $tie = false;
+        $winner = null;
 
         $p1Actions = [];
         $p2Actions = [];
@@ -63,7 +68,24 @@ class GameManager
         }
         $result = $this->simulator->simulate($p1Actions, $p2Actions);
         $this->SaveGameState();
-        return $result;
+
+        if ($this->p1->isDestroyed() && $this->p2->isDestroyed()) {
+            $tie = true;
+        } elseif ($this->p1->isDestroyed()) {
+            $winner = new EntityDTO(
+                $this->p2->getName(),
+                EntityType::Player->value,
+                2
+            );
+        } elseif ($this->p2->isDestroyed()) {
+            $winner = new EntityDTO(
+                $this->p1->getName(),
+                EntityType::Player->value,
+                1
+            );
+        }
+
+        return new GameAnswerDTO($result, $winner, $tie);
     }
 
     private function saveGameState(): void

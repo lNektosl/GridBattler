@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Managers\GameManager;
-use App\Model\Action;
+use App\Model\DTO\GameAnswerDTO;
 
 class GameController
 {
@@ -47,13 +47,8 @@ class GameController
 
             $result = $this->gameManager->processComands($data);
 
-            $response = [
-                'success' => true,
-                'message' => 'Commands received successfully',
-                'result' => $result
-            ];
 
-            echo json_encode($response, JSON_THROW_ON_ERROR);
+            echo json_encode($result->toArray(), JSON_THROW_ON_ERROR);
 
         } catch (\Throwable $e) {
             http_response_code(500);

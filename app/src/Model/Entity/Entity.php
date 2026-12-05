@@ -9,11 +9,12 @@ abstract class Entity
     protected string $id;
     private int $x;
     private int $y;
-    protected $destroyed;
+    protected bool $destroyed;
 
     public function __construct()
     {
         $this->id = uniqid();
+        $this->destroyed = false;
     }
 
     public function getId()
@@ -51,10 +52,15 @@ abstract class Entity
     {
         $this->id = $data['id'];
         $this->setXY($data['x'], $data['y']);
-        $this->destroyed = $data['destroyed'];
+        $this->destroyed = $data['destroyed'] ?? false;
     }
 
     abstract public function toArray(): array;
 
     abstract public function __collision();
+
+    public function isDestroyed(): bool
+    {
+        return $this->destroyed;
+    }
 }
