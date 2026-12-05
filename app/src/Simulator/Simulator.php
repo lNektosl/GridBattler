@@ -111,6 +111,7 @@ class Simulator
                     $occupant->__collision();
                     return $this->buildActionDTOFromPlayer($player, $playerNum, [$inX, $inY], [$curX, $curY], true);
                 }
+                #todo player collision!!!!
             }
         }
         $player->setXY($curX, $curY);
