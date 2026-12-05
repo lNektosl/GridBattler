@@ -67,8 +67,37 @@ class Player extends Entity
         return $player;
     }
 
-    
+    public function attemptToMove(string $direction){
+          switch ($direction) {
+            case "u":
+                $this->endX++;
+                break;
+            case "d":
+                $this->endX--;
+                break;
+            case "l":
+                $this->endY++;
+                break;
+            case "r":
+                $this->endY--;
+                break;
+            default:
+                throw new \Exception("Unknown direction");
+        }
+    }
 
+    public function getEndCoordinate(): array
+    {
+        return [$this->endX, $this->endY];
+    }
+
+    public function declineMove(){
+        $this->setEndXY($this->x, $this->y);
+    }
+    public function acceptMoveAndReturnCoordinates():array{
+        $this->setXY($this->endX, $this->endY);
+        return [$this->endX, $this->endY];
+    }
     public function __collision()
     {
         $this->destroyed = true;

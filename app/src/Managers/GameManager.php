@@ -35,7 +35,7 @@ class GameManager
         $this->p2 = new Player($p2Name);
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
-        $this->simulator = new Simulator($grid);
+        $this->simulator = new Simulator($grid, $this->p1, $this->p2);
         $this->saveGameState();
         return $grid;
     }
@@ -130,6 +130,7 @@ class GameManager
         $this->p1 = $playerHolder;
         $this->p2 = $playerHolder2;
 
-        $this->simulator = new Simulator($grid);
+
+        $this->simulator = new Simulator($grid,$this->p1, $this->p2);
     }
 }

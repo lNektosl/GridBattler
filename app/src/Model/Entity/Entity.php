@@ -7,8 +7,8 @@ namespace App\Model\Entity;
 abstract class Entity
 {
     protected string $id;
-    private int $x;
-    private int $y;
+    protected int $x;
+    protected int $y;
     protected bool $destroyed;
 
     public function __construct()
@@ -31,6 +31,10 @@ abstract class Entity
     {
         return $this->x;
     }
+
+    public function getCoordinate():array{
+        return [$this->x, $this->y];
+    } 
 
     public function getY(): int
     {

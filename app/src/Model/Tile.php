@@ -28,8 +28,14 @@ class Tile
         $this->occupants = $entity === null ? [] : [$entity];
     }
 
-    public function clearOccupant(): void{
-        $this->occupants = [];
+    public function addOccupant(Entity $entity): void
+    {
+        $this->occupants[] = $entity;
+    }
+
+    public function clearOccupant(array $remove): void
+    {
+        $this->occupants = array_diff($this->occupants, $remove);
     }
 
     public function getOccupants(): array
