@@ -128,9 +128,9 @@ function executeCommand(commandName, args) {
             let y;
             for (let i = 0; i < args.length; i++) {
                 if (/^[a-zA-Z]$/.test(args[i])) {
-                    y = args[i].toUpperCase().charCodeAt(0) - 65;
+                    x = args[i].toUpperCase().charCodeAt(0) - 65;
                 } else if (/^\d+$/.test(args[i])) {
-                    x = parseInt(args[i], 10) - 1;
+                    y = parseInt(args[i], 10) - 1;
                 } else {
                     addMessage(`Invalid shoot argument: ${args[i]}`, ERROR);
                     return;
@@ -227,6 +227,7 @@ function navigateCommandHistory(event) {
 }
 
 async function sendCommandsToServer(commands) {
+
     try {
         const response = await fetch('/api/commands', {
             method: 'POST',
@@ -245,7 +246,6 @@ async function sendCommandsToServer(commands) {
 
         try {
             data = JSON.parse(text);
-            renderResult(data);
         } catch (error) {
             console.error("Invalid JSON response from server:", text);
             return;
@@ -254,13 +254,10 @@ async function sendCommandsToServer(commands) {
         if (!response.ok) {
             throw new Error(data.message);
         }
+        commands.length = 0;
+        renderResult(data);
 
         console.log('Simulation result:', data.result);
-
-        if (data.success) {
-            allCommands.length = 0;
-        }
-
     } catch (error) {
         console.error('Error sending commands:', error);
     }
@@ -281,11 +278,11 @@ function renderResult(data) {
             }
         }
     });
-    if (data.winner){
-        console.log(winner);
+    if (data.winner) {
+        console.log(data.winner);
     }
 
-    if(data.tie){
+    if (data.tie) {
         console.log("Draw!");
     }
 

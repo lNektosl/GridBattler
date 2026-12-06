@@ -15,6 +15,7 @@ class GameAnswerDTO
         $this->actions = $actions;
         $this->winner = $winner;
         $this->tie = $tie;
+
     }
 
     public function toArray(): array
