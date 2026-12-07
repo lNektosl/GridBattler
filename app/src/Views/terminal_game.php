@@ -5,6 +5,7 @@
 
 use App\Model\Entity\Player;
 use App\Model\Entity\Cover;
+use App\Model\Entity\Bullet;
 use App\Model\Tile;
 ?>
 
@@ -69,7 +70,8 @@ use App\Model\Tile;
                                         ];
                                         ?>
                                         #
-
+                                    <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Bullet): ?>
+                                        +
                                     <?php else: ?>
                                         ~
                                     <?php endif; ?>
