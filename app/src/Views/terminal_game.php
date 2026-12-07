@@ -88,11 +88,11 @@ use App\Model\Tile;
         </div>
 
         <div id="CommandInput" class="input_container">
-            <textarea
+            <input
                 class="input"
                 name="command"
                 id="command"
-                placeholder="Enter command"></textarea>
+                placeholder="Enter command">
 
             <button id="submit">Submit</button>
         </div>
