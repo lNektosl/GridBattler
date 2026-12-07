@@ -16,7 +16,7 @@ use App\Model\Tile;
 
 class Simulator
 {
-    private Bullet $bullets;
+    private array $bullets;
     private Player $player1;
     private Player $player2;
     private array $grid;
@@ -26,6 +26,7 @@ class Simulator
         $this->grid = $grid;
         $this->player1 = $player1;
         $this->player2 = $player2;
+        $this->bullets = [];
     }
 
     public function simulate(array $p1Actions, array $p2Actions): ?array
@@ -43,8 +44,8 @@ class Simulator
             $this->validateAction($p1Actions[$i]);
             $this->validateAction($p2Actions[$i]);
 
-            $this->executeAction($p1Actions[$i]);
-            $this->executeAction($p2Actions[$i]);
+            $this->executeAction($p1Actions[$i], $result);
+            $this->executeAction($p2Actions[$i], $result);
 
             $this->checkCollision($this->player1);
             $this->checkCollision($this->player2);
@@ -98,7 +99,7 @@ class Simulator
         }
     }
 
-    private function executeAction(Action $action): void
+    private function executeAction(Action $action, array &$result): void
     {
         switch ($action->getCommandName()) {
             case "wait":
@@ -106,32 +107,82 @@ class Simulator
             case "move":
                 $this->movePlayer($action);
                 break;
+            case "shoot":
+                $this->shoot($action, $result);
+                break;
             default:
                 return;
         }
-
     }
 
-    private function checkCollision(Player $player): void
+    private function shoot(Action $action, array &$result): void
     {
-        $tile = $this->grid[$player->getX()][$player->getY()];
+        $bullet = new Bullet(
+            $action->getPlayer()->getX(),
+            $action->getPlayer()->getY(),
+            $action->getTarget()['x'],
+            $action->getTarget()['y']
+        );
+        $bullet->move();
+        if (!isset($this->grid[$bullet->getX()][$bullet->getY()])) {
+            return;
+        }
+        $tile = $this->grid[$bullet->getX()][$bullet->getY()];
+        if ($this->checkCollisionWithCover($tile)) {
+            return;
+        }
+        $actions = $this->buildActionDTOFromBullet($bullet, $bullet->getCoordinate());
+        $tile->addOccupant($bullet);
+        $this->bullets[] = $bullet;
+        $result[] = $actions;
+    }
+
+    private function checkCollision(Entity $entity): void
+    {
+        $tile = $this->grid[$entity->getX()][$entity->getY()];
 
         foreach ($tile->getOccupants() as $occupant) {
-            if ($occupant === $player) {
+            if ($occupant === $entity) {
                 continue;
             }
 
             if ($occupant instanceof Bullet) {
-                $player->__collision();
+                $entity->__collision();
                 $occupant->__collision();
             }
 
             if ($occupant instanceof Player) {
-                $player->__collision();
+                $entity->__collision();
                 $occupant->__collision();
             }
         }
     }
+
+    private function buildActionDTOFromBullet(Bullet $bullet, array $from): ActionDTO
+    {
+        $entity = new EntityDTO(
+            'bullet',
+            EntityType::Bullet->value,
+            null
+        );
+        return new ActionDTO(
+            $entity,
+            $from,
+            $bullet->getCoordinate(),
+            false
+        );
+    }
+
+    private function checkCollisionWithCover(Tile $tile): bool
+    {
+        foreach ($tile->getOccupants() as $occupant) {
+            if ($occupant instanceof Cover) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
 
     private function movePlayer(Action $action): void

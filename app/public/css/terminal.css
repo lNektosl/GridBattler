@@ -172,6 +172,7 @@ body {
     color: #00ff88;
 }
 
-.output-info {
-    color: #60aff4;
+.output-info,
+.cover {
+    color: #60aff4 !important;
 }

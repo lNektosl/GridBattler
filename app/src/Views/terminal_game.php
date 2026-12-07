@@ -2,6 +2,7 @@
 <html lang="en">
 
 <?php
+
 use App\Model\Entity\Player;
 use App\Model\Entity\Cover;
 use App\Model\Tile;
@@ -18,13 +19,18 @@ use App\Model\Tile;
 <body>
     <div class="container-fluid content">
         <div class="topSection_container">
-            <?php $players = []; ?>
+            <?php
+            $players = [];
+            $covers = [];
+            ?>
+
             <table class="game-grid" id="gameTable">
 
                 <thead>
                     <tr>
                         <th></th>
-                        <?php for ($x = 1; $x <= count($grid[0]); $x++): ?>
+
+                        <?php for ($x = 1; $x <= count($grid); $x++): ?>
                             <th>
                                 <?= $x ?>
                             </th>
@@ -33,37 +39,61 @@ use App\Model\Tile;
                 </thead>
 
                 <tbody>
-                    <?php foreach ($grid as $y => $row): ?>
+                    <?php for ($y = 0; $y < count($grid[0]); $y++): ?>
                         <tr>
                             <th>
                                 <?= chr(65 + $y) ?>
                             </th>
-                            <?php foreach ($row as $tile): ?>
+
+                            <?php for ($x = 0; $x < count($grid); $x++): ?>
+                                <?php $tile = $grid[$x][$y]; ?>
+
                                 <td class="tile">
-                                    <?php if (($tile->getOccupants()[0] ?? null) instanceof Player): {
+                                    <?php if (($tile->getOccupants()[0] ?? null) instanceof Player): ?>
+                                        <?php
+                                        $player = $tile->getOccupants()[0];
+
                                         $players[] = [
-                                            'x' => $tile->getOccupants()[0]->getX(),
-                                            'y' => $tile->getOccupants()[0]->getY()
+                                            'x' => $player->getX(),
+                                            'y' => $player->getY()
                                         ];
-                                    } ?>
+                                        ?>
                                         @
+
                                     <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Cover): ?>
+                                        <?php
+                                        $cover = $tile->getOccupants()[0];
+                                        $covers[] = [
+                                            'x' => $cover->getX(),
+                                            'y' => $cover->getY()
+                                        ];
+                                        ?>
                                         #
+
                                     <?php else: ?>
                                         ~
                                     <?php endif; ?>
                                 </td>
-                            <?php endforeach; ?>
+
+                            <?php endfor; ?>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </tbody>
+
             </table>
         </div>
+
         <div class="output_container">
             <div class="output" id="output"></div>
         </div>
+
         <div id="CommandInput" class="input_container">
-            <textarea class="input" name="command" id="command" placeholder="Enter command"></textarea>
+            <textarea
+                class="input"
+                name="command"
+                id="command"
+                placeholder="Enter command"></textarea>
+
             <button id="submit">Submit</button>
         </div>
     </div>
@@ -71,7 +101,9 @@ use App\Model\Tile;
 
 <script>
     const players = <?= json_encode($players) ?>;
+    const covers = <?= json_encode($covers) ?>;
 </script>
+
 <script src="/js/script.js"></script>
 
 </html>

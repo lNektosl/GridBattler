@@ -33,13 +33,12 @@ class GridService
 
     private function populateGrid()
     {
-        //place covers 
         $numCovers = 10;
         $coverPlaced = 0;
         $attempts = 0;
         while ($coverPlaced < $numCovers) {
-            $y = rand(0, count($this->grid) - 1);
-            $x = rand(2, count($this->grid[0]) - 3);
+            $x = random_int(0, count($this->grid) - 1);
+            $y = random_int(2, count($this->grid[$x]) - 2);
 
             if ($this->grid[$x][$y]->isOccupied()) {
                 continue;
@@ -61,15 +60,15 @@ class GridService
 
     public function placePlayers(array $grid, Player $p1, Player $p2)
     {
-        $p2y = random_int(0, count($grid[0]) - 1);
-        $grid[0][$p2y]->setOccupant($p2);
-        $p2->setXY(0, $p2y);
-        $p2->setEndXY(0, $p2y);
+        $p2x = random_int(0, count($grid[0]) - 1);
+        $grid[$p2x][0]->setOccupant($p2);
+        $p2->setXY($p2x, 0);
+        $p2->setEndXY($p2x, 0);
 
-        $p1y = random_int(0, count($grid[0]) - 1);
-        $grid[count($grid[0]) - 1][$p1y]->setOccupant($p1);
-        $p1->setXY(count($grid[0]) - 1, $p1y);
-        $p1->setEndXY(count($grid[0]) - 1, $p1y);
+        $p1x = random_int(0, count($grid[0]) - 1);
+        $grid[$p1x][count($grid[0]) - 1]->setOccupant($p1);
+        $p1->setXY($p1x, count($grid[0]) - 1);
+        $p1->setEndXY($p1x, count($grid[0]) - 1);
     }
 
     public function isThereMoreThanNeighbout(int $x, int $y): bool

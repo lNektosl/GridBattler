@@ -8,7 +8,7 @@ class EntityDTO{
     public string $type;
     public ?int $playerNum;
 
-    public function __construct(?string $name, string $type, int $playerNum) 
+    public function __construct(?string $name, string $type, ?int $playerNum) 
     {
         $this->name = $name;
         $this->type = $type;

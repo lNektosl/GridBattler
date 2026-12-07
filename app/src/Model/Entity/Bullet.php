@@ -9,9 +9,16 @@ class Bullet extends Entity
     private int $endX;
     private int $endY;
 
-    public function __construct(int $endX, int $endY,)
+    private int $startX;
+    private int $startY;
+
+    public function __construct(int $startX, int $startY, int $endX, int $endY)
     {
         parent::__construct();
+        $this->startX = $startX;
+        $this->startY = $startY;
+        $this->x = $startX;
+        $this->y = $startY;
         $this->endX = $endX;
         $this->endY = $endY;
     }
@@ -40,12 +47,16 @@ class Bullet extends Entity
             'type' => 'bullet',
             'endX' => $this->endX,
             'endY' => $this->endY,
+            'startX' => $this->startX,
+            'startY' => $this->startY
         ];
     }
 
     public static function fromArray(array $data): self
     {
         $bullet = new self(
+            $data['startX'],
+            $data['startY'],
             $data['endX'],
             $data['endY']
         );
@@ -53,6 +64,35 @@ class Bullet extends Entity
         $bullet->restoreBaseData($data);
 
         return $bullet;
+    }
+
+    public function move(): void
+    {
+        $dx = abs($this->endX - $this->startX);
+        $dy = abs($this->endY - $this->startY);
+
+        $sx = $this->endX <=> $this->startX;
+        $sy = $this->endY <=> $this->startY;
+
+        if ($this->x === $this->endX && $this->y === $this->endY) {
+            return;
+        }
+
+        $f = ($this->x - $this->endX) * $dy
+            - ($this->y - $this->endY) * $dx;
+
+        $fx = $f - $sx * $dy;
+        $fy = $f + $sy * $dx;
+
+        if ($this->x === $this->endX) {
+            $this->y += $sy;
+        } elseif ($this->y === $this->endY) {
+            $this->x += $sx;
+        } elseif (abs($fx) < abs($fy)) {
+            $this->x += $sx;
+        } else {
+            $this->y += $sy;
+        }
     }
 
     public function __collision()

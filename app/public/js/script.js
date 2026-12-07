@@ -1,7 +1,7 @@
 const table = document.getElementById('gameTable');
 
-let p2 = table.rows[players[0].x + 1].cells[players[0].y + 1];
-let p1 = table.rows[players[1].x + 1].cells[players[1].y + 1];
+let p1 = table.rows[players[0].y + 1].cells[players[0].x + 1];
+let p2 = table.rows[players[1].y + 1].cells[players[1].x + 1];
 
 let historyIndex = -1;
 let events = [];
@@ -20,8 +20,6 @@ const INFO = "info";
 const SUCCESS = "success";
 const COMMANDS_LIMMIT = 5;
 
-
-
 p1.style.color = P1COLOR;
 p2.style.color = P2COLOR;
 
@@ -32,6 +30,12 @@ const button = document.getElementById('submit');
 let activePlayer = PLAYER1;
 
 let commandEntered = 0;
+
+for (const cover of covers) {
+    const x = cover.x + 1;
+    const y = cover.y + 1;
+    table.rows[y].cells[x].classList.add('cover');
+}
 
 button.addEventListener('click', () => {
     addCommand();
