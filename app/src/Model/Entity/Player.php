@@ -72,16 +72,16 @@ class Player extends Entity
         #todo Some bug with movement
         switch ($direction) {
             case "u":
-                $this->endX--;
+                $this->endY--;
                 break;
             case "d":
-                $this->endX++;
-                break;
-            case "l":
                 $this->endY++;
                 break;
             case "r":
-                $this->endY--;
+                $this->endX++;
+                break;
+            case "l":
+                $this->endX--;
                 break;
             default:
                 throw new \Exception("Unknown direction");

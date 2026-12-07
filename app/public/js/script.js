@@ -307,22 +307,17 @@ function sleep(ms) {
 }
 
 function clearTile(x, y) {
-    x++;
-    y++;
-    table.rows[x].cells[y].textContent = '~';
-    table.rows[x].cells[y].style.color = 'white';
+    const cell = table.rows[y + 1].cells[x + 1];
+
+    cell.textContent = '~';
+    cell.style.color = 'white';
 }
 
 function movePlayer(x, y, num) {
-    x++;
-    y++;
-    table.rows[x].cells[y].textContent = '@';
+    const cell = table.rows[y + 1].cells[x + 1];
 
-    if (num === 1) {
-        table.rows[x].cells[y].style.color = P1COLOR;
-    } else {
-        table.rows[x].cells[y].style.color = P2COLOR;
-    }
+    cell.textContent = '@';
+    cell.style.color = num === 1 ? P1COLOR : P2COLOR;
 }
 
 
