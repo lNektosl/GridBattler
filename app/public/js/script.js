@@ -1,18 +1,14 @@
-console.log(players);
-
-players.forEach((player) => {
-    console.log(player.x, player.y);
-});
-
 const table = document.getElementById('gameTable');
 
 let p2 = table.rows[players[0].x + 1].cells[players[0].y + 1];
 let p1 = table.rows[players[1].x + 1].cells[players[1].y + 1];
 
-const commandHistory = [];
-const allCommands = [];
 let historyIndex = -1;
 let events = [];
+let simulationInterval;
+
+const commandHistory = [];
+const allCommands = [];
 const MAX_HISTORY = 10;
 const PLAYER1 = 'player 1';
 const PLAYER2 = 'player 2';
@@ -227,7 +223,7 @@ function navigateCommandHistory(event) {
 }
 
 async function sendCommandsToServer(commands) {
-
+    const simulationMessage = startSimulation();
     try {
         const response = await fetch('/api/commands', {
             method: 'POST',
@@ -255,37 +251,51 @@ async function sendCommandsToServer(commands) {
             throw new Error(data.message);
         }
         commands.length = 0;
-        renderResult(data);
-
-        console.log('Simulation result:', data.result);
+        await renderResult(data);
     } catch (error) {
         console.error('Error sending commands:', error);
     }
+    finally {
+        stopSimulation(simulationMessage);
+    }
 }
 
-function renderResult(data) {
+async function renderResult(data) {
     events = data.actions.flat();
-    events.forEach(e => {
+
+    for (let i = 0; i < events.length; i++) {
+        const e = events[i];
+        const nextEvent = events[i + 1];
         const type = e.target.type;
         const from = e.from;
         const to = e.to;
         const destroyed = e.destroyed;
+
         if (type == 'player') {
             const playerNum = e.target.playerNum;
+
             clearTile(from[0], from[1]);
+
             if (!destroyed) {
                 movePlayer(to[0], to[1], playerNum);
             }
         }
-    });
-    if (data.winner) {
-        console.log(data.winner);
-    }
+        if (
+            (e.target.type === 'player' && e.target.playerNum === 2) ||
+            (nextEvent && nextEvent.target.type === 'player' && nextEvent.target.playerNum === 1)
+        ) {
+            await sleep(1000);
+        }
 
-    if (data.tie) {
-        console.log("Draw!");
-    }
 
+        if (data.winner) {
+            console.log(data.winner);
+        }
+
+        if (data.tie) {
+            console.log("Draw!");
+        }
+    }
 }
 
 function sleep(ms) {
@@ -321,4 +331,37 @@ function addMessage(message, type) {
     output.appendChild(line);
 
     output.scrollTop = output.scrollHeight;
+
+    return line;
+}
+
+function startSimulation() {
+    commandInput.disabled = true;
+    button.disabled = true;
+
+    const message = addMessage('Simulating[          ]', INFO);
+
+    let count = 0;
+    const maxDots = 10;
+
+    simulationInterval = setInterval(() => {
+        count = (count + 1) % (maxDots + 1);
+
+        message.textContent =
+            `Simulating[${'.'.repeat(count)}${' '.repeat(maxDots - count)}]`;
+
+    }, 200);
+
+    return message;
+}
+
+function stopSimulation(message) {
+    clearInterval(simulationInterval);
+
+    message.remove();
+
+    commandInput.disabled = false;
+    button.disabled = false;
+
+    commandInput.focus();
 }
