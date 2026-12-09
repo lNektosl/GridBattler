@@ -48,12 +48,16 @@ use App\Model\Tile;
 
                             <?php for ($x = 0; $x < count($grid); $x++): ?>
                                 <?php $tile = $grid[$x][$y]; ?>
+                                <?php
+                                $occupant = $tile->getOccupants()[0] ?? null;
+                                ?>
 
-                                <td class="tile" <?php if (($tile->getOccupants()[0] ?? null) instanceof Cover): ?>class="cover;" <?php endif; ?>
-                                    <?php if (($tile->getOccupants()[0] ?? null) instanceof Bullet): ?>style="color: yellow;" <?php endif; ?>>
-                                    <?php if (($tile->getOccupants()[0] ?? null) instanceof Player): ?>
+                                <td class="tile <?= $occupant instanceof Cover ? 'cover' : '' ?>"
+                                    <?= $occupant instanceof Bullet ? 'style="color: yellow;"' : '' ?>>
+
+                                    <?php if ($occupant instanceof Player): ?>
                                         <?php
-                                        $player = $tile->getOccupants()[0];
+                                        $player = $occupant;
 
                                         $players[] = [
                                             'x' => $player->getX(),
@@ -62,13 +66,16 @@ use App\Model\Tile;
                                         ?>
                                         @
 
-                                    <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Cover): ?>
+                                    <?php elseif ($occupant instanceof Cover): ?>
                                         #
-                                    <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Bullet): ?>
+
+                                    <?php elseif ($occupant instanceof Bullet): ?>
                                         +
+
                                     <?php else: ?>
                                         ~
                                     <?php endif; ?>
+
                                 </td>
 
                             <?php endfor; ?>

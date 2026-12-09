@@ -32,11 +32,6 @@ let activePlayer = PLAYER1;
 
 let commandEntered = 0;
 
-for (const cover of covers) {
-    const x = cover.x + 1;
-    const y = cover.y + 1;
-    table.rows[y].cells[x].classList.add('cover');
-}
 
 button.addEventListener('click', () => {
     addCommand();
@@ -129,9 +124,9 @@ function executeCommand(commandName, args) {
             let y;
             for (let i = 0; i < args.length; i++) {
                 if (/^[a-zA-Z]$/.test(args[i])) {
-                    x = args[i].toUpperCase().charCodeAt(0) - 65;
+                    y = args[i].toUpperCase().charCodeAt(0) - 65;
                 } else if (/^\d+$/.test(args[i])) {
-                    y = parseInt(args[i], 10) - 1;
+                    x = parseInt(args[i], 10) - 1;
                 } else {
                     addMessage(`Invalid shoot argument: ${args[i]}`, ERROR);
                     return;
