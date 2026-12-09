@@ -1,7 +1,7 @@
 const table = document.getElementById('gameTable');
 
-let p1 = table.rows[players[0].y + 1].cells[players[0].x + 1];
-let p2 = table.rows[players[1].y + 1].cells[players[1].x + 1];
+let p2 = table.rows[players[0].y + 1].cells[players[0].x + 1];
+let p1 = table.rows[players[1].y + 1].cells[players[1].x + 1];
 
 let historyIndex = -1;
 let events = [];
@@ -267,22 +267,18 @@ async function sendCommandsToServer(commands) {
 async function renderResult(data) {
     events = data.actions.flat();
 
+
     for (let i = 0; i < events.length; i++) {
         const e = events[i];
         const nextEvent = events[i + 1];
         const type = e.target.type;
-        const from = e.from;
-        const to = e.to;
-        const destroyed = e.destroyed;
+
 
         if (type == 'player') {
-            const playerNum = e.target.playerNum;
-
-            clearTile(from[0], from[1]);
-
-            if (!destroyed) {
-                movePlayer(to[0], to[1], playerNum);
-            }
+            renderPlayers(e);
+        }
+        if (type == 'bullet') {
+            renderBullets(e);
         }
         if (
             (e.target.type === 'player' && e.target.playerNum === 2) ||
@@ -301,7 +297,36 @@ async function renderResult(data) {
         }
     }
 }
+function renderPlayers(e) {
+    const playerNum = e.target.playerNum;
+    const from = e.from;
+    const to = e.to;
+    const destroyed = e.destroyed;
 
+    clearTile(from[0], from[1]);
+
+    if (!destroyed) {
+        movePlayer(to[0], to[1], playerNum);
+    }
+}
+
+function renderBullets(e) {
+    const from = e.from;
+    const to = e.to;
+    const destroyed = e.destroyed;
+
+    clearTile(from[0], from[1]);
+    if (!destroyed) {
+        moveBullet(to[0], to[1]);
+    }
+}
+
+function moveBullet(x, y) {
+    const cell = table.rows[y + 1].cells[x + 1];
+
+    cell.textContent = '+';
+    cell.style.color = 'yellow';
+}
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }

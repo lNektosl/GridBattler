@@ -49,7 +49,8 @@ use App\Model\Tile;
                             <?php for ($x = 0; $x < count($grid); $x++): ?>
                                 <?php $tile = $grid[$x][$y]; ?>
 
-                                <td class="tile">
+                                <td class="tile" <?php if (($tile->getOccupants()[0] ?? null) instanceof Cover): ?>class="cover;" <?php endif; ?>
+                                    <?php if (($tile->getOccupants()[0] ?? null) instanceof Bullet): ?>style="color: yellow;" <?php endif; ?>>
                                     <?php if (($tile->getOccupants()[0] ?? null) instanceof Player): ?>
                                         <?php
                                         $player = $tile->getOccupants()[0];
@@ -62,13 +63,6 @@ use App\Model\Tile;
                                         @
 
                                     <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Cover): ?>
-                                        <?php
-                                        $cover = $tile->getOccupants()[0];
-                                        $covers[] = [
-                                            'x' => $cover->getX(),
-                                            'y' => $cover->getY()
-                                        ];
-                                        ?>
                                         #
                                     <?php elseif (($tile->getOccupants()[0] ?? null) instanceof Bullet): ?>
                                         +
