@@ -32,6 +32,7 @@ class Simulator
     public function simulate(array $p1Actions, array $p2Actions): ?array
     {
         $result = [];
+        $bulletsActions = [];
         if (count($p1Actions) !== count($p2Actions)) {
             return $result;
         }
@@ -52,16 +53,66 @@ class Simulator
 
             $p1Action = $this->buildActionDTOFromPlayer($this->player1, 1, $fromP1);
             $p2Action = $this->buildActionDTOFromPlayer($this->player2, 2, $fromP2);
+            $bulletActions = $this->simulateBullets();
 
-            $result[] = [
-                $p1Action,
-                $p2Action
-            ];
+            $result[] = array_merge(
+                [$p1Action, $p2Action],
+                $bulletActions
+            );
 
             if ($this->player1->isDestroyed() || $this->player2->isDestroyed()) {
                 break;
             }
         }
+        return $result;
+    }
+
+    private function simulateBullets(): array
+    {
+        $result = [];
+
+        foreach ($this->bullets as $key => $bullet) {
+            $from = $bullet->getCoordinate();
+
+            $startTile = $this->grid[$bullet->getX()][$bullet->getY()];
+            $startTile->clearOccupant([$bullet]);
+
+            $bullet->move();
+
+            if (
+                !isset($this->grid[$bullet->getX()]) ||
+                !isset($this->grid[$bullet->getX()][$bullet->getY()])
+            ) {
+                $bullet->setXY($from[0], $from[1]);
+                $bullet->__collision();
+                $result[] = $this->buildActionDTOFromBullet($bullet, $from);
+                unset($this->bullets[$key]);
+                continue;
+            }
+
+            $tile = $this->grid[$bullet->getX()][$bullet->getY()];
+
+            if ($this->checkCollisionWithCover($tile)) {
+                $bullet->setXY($from[0], $from[1]);
+                $bullet->__collision();
+                $result[] = $this->buildActionDTOFromBullet($bullet, $from);
+                unset($this->bullets[$key]);
+                continue;
+            }
+
+            $tile->addOccupant($bullet);
+
+            $this->checkCollision($bullet);
+
+            $result[] = $this->buildActionDTOFromBullet($bullet, $from);
+
+            if ($bullet->isDestroyed()) {
+                unset($this->bullets[$key]);
+            }
+        }
+
+        $this->bullets = array_values($this->bullets);
+
         return $result;
     }
 
@@ -169,7 +220,7 @@ class Simulator
             $entity,
             $from,
             $bullet->getCoordinate(),
-            false
+            $bullet->isDestroyed()
         );
     }
 

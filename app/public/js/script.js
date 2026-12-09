@@ -19,6 +19,7 @@ const ERROR = "error";
 const INFO = "info";
 const SUCCESS = "success";
 const COMMANDS_LIMMIT = 5;
+const destroyed = [];
 
 p1.style.color = P1COLOR;
 p2.style.color = P2COLOR;
@@ -268,6 +269,7 @@ async function renderResult(data) {
     events = data.actions.flat();
 
 
+
     for (let i = 0; i < events.length; i++) {
         const e = events[i];
         const nextEvent = events[i + 1];
@@ -287,7 +289,6 @@ async function renderResult(data) {
             await sleep(1000);
         }
 
-
         if (data.winner) {
             console.log(data.winner);
         }
@@ -296,6 +297,7 @@ async function renderResult(data) {
             console.log("Draw!");
         }
     }
+    removeDestroyed();
 }
 function renderPlayers(e) {
     const playerNum = e.target.playerNum;
@@ -308,6 +310,11 @@ function renderPlayers(e) {
     if (!destroyed) {
         movePlayer(to[0], to[1], playerNum);
     }
+    if (destroyed) {
+        {
+            destroyed.push({ x: from[0], y: from[1] });
+        }
+    }
 }
 
 function renderBullets(e) {
@@ -318,6 +325,11 @@ function renderBullets(e) {
     clearTile(from[0], from[1]);
     if (!destroyed) {
         moveBullet(to[0], to[1]);
+    }
+    if (destroyed) {
+        {
+            destroyed.push({ x: from[0], y: from[1] });
+        }
     }
 }
 
@@ -345,6 +357,13 @@ function movePlayer(x, y, num) {
     cell.style.color = num === 1 ? P1COLOR : P2COLOR;
 }
 
+function removeDestroyed() {
+    for (const [x, y] of destroyed) {
+        clearTile(x, y);
+    }
+
+    destroyed.length = 0;
+}
 
 function addMessage(message, type) {
     const line = document.createElement('div');
