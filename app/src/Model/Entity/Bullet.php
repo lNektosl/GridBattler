@@ -93,6 +93,11 @@ class Bullet extends Entity
         } else {
             $this->y += $sy;
         }
+
+        if ($this->x === $this->endX && $this->y === $this->endY) {
+            $this->endX += $dx * $sx;
+            $this->endY += $dy * $sy;
+        }
     }
 
     public function __collision()

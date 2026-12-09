@@ -9,6 +9,7 @@ use App\Model\DTO\EntityType;
 use App\Services\GridService;
 use App\Model\Entity\Player;
 use App\Model\Action;
+use App\Model\Entity\Bullet;
 use App\Simulator\Simulator;
 use App\Model\DTO\GameAnswerDTO;
 use RuntimeException;
@@ -33,9 +34,10 @@ class GameManager
         }
         $this->p1 = new Player($p1Name);
         $this->p2 = new Player($p2Name);
+        $bullets = [];
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
-        $this->simulator = new Simulator($grid, $this->p1, $this->p2);
+        $this->simulator = new Simulator($grid, $this->p1, $this->p2, $bullets);
         $this->saveGameState();
         return $grid;
     }
@@ -105,10 +107,16 @@ class GameManager
         $grid = $this->gridService->gridFromArray($game['grid']);
         $playerHolder = null;
         $playerHolder2 = null;
+        $bullets = [];
 
         foreach ($grid as $row) {
             foreach ($row as $tile) {
                 $occupant = $tile->getOccupants()[0] ?? null;
+
+                if ($occupant instanceof Bullet) {
+                    $bullets[] = $occupant;
+                    continue;
+                }
 
                 if (!$occupant instanceof Player) {
                     continue;
@@ -131,6 +139,6 @@ class GameManager
         $this->p2 = $playerHolder2;
 
 
-        $this->simulator = new Simulator($grid,$this->p1, $this->p2);
+        $this->simulator = new Simulator($grid, $this->p1, $this->p2, $bullets);
     }
 }

@@ -21,18 +21,18 @@ class Simulator
     private Player $player2;
     private array $grid;
 
-    public function __construct(array $grid, Player $player1, Player $player2)
+    public function __construct(array $grid, Player $player1, Player $player2, array $bullets)
     {
+        $this->bullets = $bullets;
         $this->grid = $grid;
         $this->player1 = $player1;
         $this->player2 = $player2;
-        $this->bullets = [];
+        $this->bullets = $bullets;
     }
 
     public function simulate(array $p1Actions, array $p2Actions): ?array
     {
         $result = [];
-        $bulletsActions = [];
         if (count($p1Actions) !== count($p2Actions)) {
             return $result;
         }

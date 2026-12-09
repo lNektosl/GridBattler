@@ -19,7 +19,7 @@ const ERROR = "error";
 const INFO = "info";
 const SUCCESS = "success";
 const COMMANDS_LIMMIT = 5;
-const destroyed = [];
+const destroyedArray = [];
 
 p1.style.color = P1COLOR;
 p2.style.color = P2COLOR;
@@ -312,7 +312,7 @@ function renderPlayers(e) {
     }
     if (destroyed) {
         {
-            destroyed.push({ x: from[0], y: from[1] });
+            destroyedArray.push({ x: from[0], y: from[1] });
         }
     }
 }
@@ -328,7 +328,7 @@ function renderBullets(e) {
     }
     if (destroyed) {
         {
-            destroyed.push({ x: from[0], y: from[1] });
+            destroyedArray.push({ x: from[0], y: from[1] });
         }
     }
 }
@@ -358,11 +358,11 @@ function movePlayer(x, y, num) {
 }
 
 function removeDestroyed() {
-    for (const [x, y] of destroyed) {
+    for (const [x, y] of destroyedArray) {
         clearTile(x, y);
     }
 
-    destroyed.length = 0;
+    destroyedArray.length = 0;
 }
 
 function addMessage(message, type) {
