@@ -1,7 +1,19 @@
 const table = document.getElementById('gameTable');
+console.log('Players:', players);
+console.log('Player 1:', players.find(p => Number(p.playerNum) === 1));
+console.log('Player 2:', players.find(p => Number(p.playerNum) === 2));
 
-let p2 = table.rows[players[0].y + 1].cells[players[0].x + 1];
-let p1 = table.rows[players[1].y + 1].cells[players[1].x + 1];
+const player1 = players.find(p => p.playerNum === 1);
+const player2 = players.find(p => p.playerNum === 2);
+
+let p1 = table.rows[player1.y + 1].cells[player1.x + 1];
+let p2 = table.rows[player2.y + 1].cells[player2.x + 1];
+
+
+console.log('Players:', players);
+console.log('Player 1:', players.find(p => Number(p.playerNum) === 1));
+console.log('Player 2:', players.find(p => Number(p.playerNum) === 2));
+
 
 let historyIndex = -1;
 let events = [];
@@ -31,6 +43,11 @@ const button = document.getElementById('submit');
 let activePlayer = PLAYER1;
 
 let commandEntered = 0;
+
+const finalPositions = {
+    players: {},
+    bullets: {}
+};
 
 
 button.addEventListener('click', () => {
@@ -103,17 +120,23 @@ function validateCommand(command) {
 
 function executeCommand(commandName, args) {
     switch (commandName) {
-        case 'move': {
-            if (args.length !== 1) {
+        case 'up':
+        case 'down':
+        case 'left':
+        case 'right': {
+            const directions = {
+                up: 'u',
+                down: 'd',
+                left: 'l',
+                right: 'r'
+            };
+
+            if (args.length !== 0) {
                 addMessage(`Invalid number of arguments for command: ${commandName}`, ERROR);
                 return;
             }
-            const direction = args[0].toLowerCase();
-            if (direction !== 'u' && direction !== 'l' && direction !== 'r' && direction !== 'd') {
-                addMessage(`Invalid move argument: ${args[0]}`, ERROR);
-                return;
-            }
-            return createJSON(commandName, [direction]);
+
+            return createJSON('move', [directions[commandName]]);
         }
         case 'shoot': {
             if (args.length !== 2) {
@@ -155,7 +178,10 @@ function executeCommand(commandName, args) {
                 return;
             }
             addMessage('Available commands:', INFO);
-            addMessage('move(direction) - Move in the specified direction (u, l, r, d)', INFO);
+            addMessage('up() - Move up', INFO);
+            addMessage('down() - Move down', INFO);
+            addMessage('left() - Move left', INFO);
+            addMessage('right() - Move right', INFO);
             addMessage('shoot(x, y) - Shoot at the specified coordinates (e.g., shoot(A, 1))', INFO);
             addMessage('wait() - Wait for the next turn', INFO);
             addMessage('help() - Show this help message', INFO);
@@ -277,12 +303,8 @@ async function renderResult(data) {
         if (type == 'bullet') {
             renderBullets(e);
         }
-        if (
-            (e.target.type === 'player' && e.target.playerNum === 2) ||
-            (nextEvent && nextEvent.target.type === 'player' && nextEvent.target.playerNum === 1)
-        ) {
-            await sleep(1000);
-        }
+        await sleep(500);
+
 
         if (data.winner) {
             console.log(data.winner);
@@ -304,11 +326,13 @@ function renderPlayers(e) {
 
     if (!destroyed) {
         movePlayer(to[0], to[1], playerNum);
-    }
-    if (destroyed) {
-        {
-            destroyedArray.push({ x: from[0], y: from[1] });
-        }
+
+        finalPositions.players[playerNum] = {
+            x: to[0],
+            y: to[1]
+        };
+    } else {
+        delete finalPositions.players[playerNum];
     }
 }
 
@@ -318,13 +342,39 @@ function renderBullets(e) {
     const destroyed = e.destroyed;
 
     clearTile(from[0], from[1]);
+
     if (!destroyed) {
         moveBullet(to[0], to[1]);
+
+        finalPositions.bullets[e.target.id] = {
+            x: to[0],
+            y: to[1]
+        };
+    } else {
+        delete finalPositions.bullets[e.target.id];
     }
-    if (destroyed) {
-        {
-            destroyedArray.push({ x: from[0], y: from[1] });
+}
+
+function renderFinalPositions() {
+    for (let y = 0; y < table.rows.length - 1; y++) {
+        for (let x = 0; x < table.rows[0].cells.length - 1; x++) {
+
+            const cell = table.rows[y + 1].cells[x + 1];
+
+            if (cell.classList.contains('cover')) {
+                continue;
+            }
+
+            clearTile(x, y);
         }
+    }
+
+    for (const [num, pos] of Object.entries(finalPositions.players)) {
+        movePlayer(pos.x, pos.y, Number(num));
+    }
+
+    for (const bullet of Object.values(finalPositions.bullets)) {
+        moveBullet(bullet.x, bullet.y);
     }
 }
 
@@ -376,6 +426,8 @@ function addMessage(message, type) {
 function startSimulation() {
     commandInput.disabled = true;
     button.disabled = true;
+    finalPositions.players = {};
+    finalPositions.bullets = {};
 
     const message = addMessage('Simulating[          ]', INFO);
 
@@ -395,7 +447,7 @@ function startSimulation() {
 
 function stopSimulation(message) {
     clearInterval(simulationInterval);
-
+    renderFinalPositions();
     message.remove();
 
     commandInput.disabled = false;

@@ -61,7 +61,8 @@ use App\Model\Tile;
 
                                         $players[] = [
                                             'x' => $player->getX(),
-                                            'y' => $player->getY()
+                                            'y' => $player->getY(),
+                                            'playerNum' => $player->getPlayerNum()
                                         ];
                                         ?>
                                         @

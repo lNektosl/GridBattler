@@ -9,16 +9,28 @@ class Player extends Entity
     private string $name;
     private ?int $endX = null;
     private ?int $endY = null;
+    private int $playerNum;
 
-    public function __construct(string $name)
+    public function __construct(string $name, int $playerNum)
     {
         parent::__construct();
         $this->name = $name;
+        $this->playerNum = $playerNum;
     }
 
     public function getName()
     {
         return $this->name;
+    }
+
+    public function getPlayerNum()
+    {
+        return $this->playerNum;
+    }
+
+    public function setPlayerNum(int $playerNum)
+    {
+        $this->playerNum = $playerNum;
     }
 
     public function setName(string $name)
@@ -50,12 +62,13 @@ class Player extends Entity
             'name' => $this->name,
             'endX' => $this->endX,
             'endY' => $this->endY,
+            'playerNum' => $this->playerNum,
         ];
     }
 
     public static function fromArray(array $data): self
     {
-        $player = new self($data['name']);
+        $player = new self($data['name'], $data['playerNum']);
 
         $player->restoreBaseData($data);
 

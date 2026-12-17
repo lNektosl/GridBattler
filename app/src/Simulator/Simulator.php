@@ -48,12 +48,13 @@ class Simulator
             $this->executeAction($p1Actions[$i], $result);
             $this->executeAction($p2Actions[$i], $result);
 
+            $bulletActions = $this->simulateBullets();
+
             $this->checkCollision($this->player1);
             $this->checkCollision($this->player2);
 
             $p1Action = $this->buildActionDTOFromPlayer($this->player1, 1, $fromP1);
             $p2Action = $this->buildActionDTOFromPlayer($this->player2, 2, $fromP2);
-            $bulletActions = $this->simulateBullets();
 
             $result[] = array_merge(
                 [$p1Action, $p2Action],

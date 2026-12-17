@@ -32,8 +32,8 @@ class GameManager
             $this->recoverGame();
             return $this->simulator->getGrid();
         }
-        $this->p1 = new Player($p1Name);
-        $this->p2 = new Player($p2Name);
+        $this->p1 = new Player($p1Name, 1);
+        $this->p2 = new Player($p2Name, 2);
         $bullets = [];
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
@@ -105,6 +105,8 @@ class GameManager
     {
         $game = $_SESSION['game'];
         $grid = $this->gridService->gridFromArray($game['grid']);
+
+        
         $playerHolder = null;
         $playerHolder2 = null;
         $bullets = [];
