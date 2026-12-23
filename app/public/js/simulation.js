@@ -20,9 +20,9 @@ function startSimulation() {
     return message;
 }
 
-function stopSimulation(message) {
+function stopSimulation(message, data) {
     clearInterval(simulationInterval);
-    renderFinalPositions();
+    renderFinalPositions(data);
     message.remove();
 
     commandInput.disabled = false;

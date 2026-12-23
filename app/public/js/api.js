@@ -1,5 +1,6 @@
 async function sendCommandsToServer(commands) {
     const simulationMessage = startSimulation();
+    let data;
     try {
         const response = await fetch('/api/commands', {
             method: 'POST',
@@ -13,8 +14,6 @@ async function sendCommandsToServer(commands) {
         const text = await response.text();
 
         console.log("Actual output:", text);
-
-        let data;
 
         try {
             data = JSON.parse(text);
@@ -32,6 +31,6 @@ async function sendCommandsToServer(commands) {
         console.error('Error sending commands:', error);
     }
     finally {
-        stopSimulation(simulationMessage);
+        stopSimulation(simulationMessage, data);
     }
 }

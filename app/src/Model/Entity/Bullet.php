@@ -24,7 +24,7 @@ class Bullet extends Entity
     }
 
 
-    public function setEndXY(int $endX, int  $endY): void
+    public function setEndXY(int $endX, int $endY): void
     {
         $this->endX = $endX;
         $this->endY = $endY;
@@ -66,6 +66,7 @@ class Bullet extends Entity
         return $bullet;
     }
 
+    //Bresenham's 4-connected line algorithm 
     public function move(): void
     {
         $dx = abs($this->endX - $this->startX);
@@ -78,11 +79,11 @@ class Bullet extends Entity
             return;
         }
 
-        $f = ($this->x - $this->endX) * $dy
-            - ($this->y - $this->endY) * $dx;
+        $f = ($this->x - $this->endX) * $sx * $dy
+            - ($this->y - $this->endY) * $sy * $dx;
 
-        $fx = $f - $sx * $dy;
-        $fy = $f + $sy * $dx;
+        $fx = $f + $dy;
+        $fy = $f - $dx;
 
         if ($this->x === $this->endX) {
             $this->y += $sy;

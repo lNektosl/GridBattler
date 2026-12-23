@@ -48,6 +48,9 @@ class Simulator
             $this->executeAction($p1Actions[$i], $result);
             $this->executeAction($p2Actions[$i], $result);
 
+            $this->checkCollision($this->player1);
+            $this->checkCollision($this->player2);
+
             $bulletActions = $this->simulateBullets();
 
             $this->checkCollision($this->player1);
@@ -74,6 +77,12 @@ class Simulator
 
         foreach ($this->bullets as $key => $bullet) {
             $from = $bullet->getCoordinate();
+            if ($bullet->isDestroyed()) {
+                $this->grid[$bullet->getX()][$bullet->getY()]->clearOccupant([$bullet]);
+                $result[] = $this->buildActionDTOFromBullet($bullet, $from);
+                unset($this->bullets[$key]);
+                continue;
+            }
 
             $startTile = $this->grid[$bullet->getX()][$bullet->getY()];
             $startTile->clearOccupant([$bullet]);
