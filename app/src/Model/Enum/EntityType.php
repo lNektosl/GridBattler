@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Model\DTO;
+namespace App\Model\Enum;
 
 enum EntityType:string{
     case Bullet = "bullet";

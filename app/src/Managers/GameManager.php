@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Managers;
 
 use App\Model\DTO\EntityDTO;
-use App\Model\DTO\EntityType;
+use App\Model\Enum\EntityType;
 use App\Services\GridService;
 use App\Model\Entity\Player;
 use App\Model\Action;

@@ -7,7 +7,7 @@ namespace App\Simulator;
 use App\Model\Entity\Bullet;
 use App\Model\DTO\ActionDTO;
 use App\Model\DTO\EntityDTO;
-use App\Model\DTO\EntityType;
+use App\Model\Enum\EntityType;
 use App\Model\Action;
 use App\Model\Entity\Cover;
 use App\Model\Entity\Entity;
