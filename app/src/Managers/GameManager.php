@@ -136,6 +136,10 @@ class GameManager
         ];
     }
 
+    public function getGameStatus():GameStatus{
+        return $this->gameStatus;
+    }
+
     private function recoverGame(array $game): void
     {
         $grid = $this->gridService->gridFromArray($game['grid']);

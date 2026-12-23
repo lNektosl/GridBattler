@@ -1,19 +1,10 @@
 const table = document.getElementById('gameTable');
-console.log('Players:', players);
-console.log('Player 1:', players.find(p => Number(p.playerNum) === 1));
-console.log('Player 2:', players.find(p => Number(p.playerNum) === 2));
 
 const player1 = players.find(p => p.playerNum === 1);
 const player2 = players.find(p => p.playerNum === 2);
 
 let p1 = table.rows[player1.y + 1].cells[player1.x + 1];
 let p2 = table.rows[player2.y + 1].cells[player2.x + 1];
-
-
-console.log('Players:', players);
-console.log('Player 1:', players.find(p => Number(p.playerNum) === 1));
-console.log('Player 2:', players.find(p => Number(p.playerNum) === 2));
-
 
 let historyIndex = -1;
 let events = [];
@@ -33,6 +24,15 @@ const SUCCESS = "success";
 const COMMANDS_LIMMIT = 5;
 const destroyedArray = [];
 
+const gameCommands = [
+    'up',
+    'down',
+    'left',
+    'right',
+    'wait',
+    'shoot'
+];
+
 p1.style.color = P1COLOR;
 p2.style.color = P2COLOR;
 
@@ -43,6 +43,15 @@ const button = document.getElementById('submit');
 let activePlayer = PLAYER1;
 
 let commandEntered = 0;
+let isGameOn = false
+
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('Game status:', gameStatus);
+    if (gameStatus == 'inProgress') {
+        isGameOn = true;
+    }
+    console.log(isGameOn);
+});
 
 const finalPositions = {
     players: {},
@@ -78,7 +87,16 @@ function addCommand() {
         return;
     }
     updateCommandHistory(command);
-    const json = executeCommand(parsedCommand.commandName, parsedCommand.args);
+    let json;
+    if (gameCommands.includes(parsedCommand.commandName)) {
+        if (isGameOn) {
+            json = executeGameCommand(parsedCommand.commandName, parsedCommand.args);
+        } else {
+            addMessage("Game is over", ERROR);
+        }
+    } else {
+        executeMenuCommand(parsedCommand.commandName, parsedCommand.args);
+    }
     if (!json) {
         return;
     }
@@ -100,25 +118,14 @@ function addCommand() {
 }
 
 function validateCommand(command) {
-    const match = command.match(/^([^()]+)\(([^()]*)\)$/);
+    const parts = command.trim().toLowerCase().split(/\s+/);
 
-    if (!match) {
-        addMessage('Invalid command format.', INFO);
-        addMessage("For additional help enter - help()", INFO);
-        return null;
-    }
-
-    let commandName = match[1].trim().toLowerCase();
-    const argsString = match[2].trim();
-
-    const args = argsString
-        ? argsString.split(',').map(arg => arg.trim())
-        : [];
+    const commandName = parts[0];
+    const args = parts.slice(1);
 
     return { commandName, args };
 }
-
-function executeCommand(commandName, args) {
+function executeGameCommand(commandName, args) {
     switch (commandName) {
         case 'up':
         case 'down':
@@ -138,54 +145,75 @@ function executeCommand(commandName, args) {
 
             return createJSON('move', [directions[commandName]]);
         }
+
         case 'shoot': {
-            if (args.length !== 2) {
-                addMessage(`Invalid number of arguments for command: ${commandName}`, ERROR);
-                return;
-            }
             let x;
             let y;
-            for (let i = 0; i < args.length; i++) {
-                if (/^[a-zA-Z]$/.test(args[i])) {
-                    y = args[i].toUpperCase().charCodeAt(0) - 65;
-                } else if (/^\d+$/.test(args[i])) {
-                    x = parseInt(args[i], 10) - 1;
-                } else {
-                    addMessage(`Invalid shoot argument: ${args[i]}`, ERROR);
-                    return;
-                }
-            }
-            if (x === undefined || y === undefined) {
-                addMessage(`X or Y undefiend`, ERROR);
+
+            const coordinate = args.join('');
+
+            const match = coordinate.match(/^([a-zA-Z])(\d+)$|^(\d+)([a-zA-Z])$/);
+
+            if (!match) {
+                addMessage('Invalid shoot coordinates. Example: shoot A1', ERROR);
                 return;
             }
+
+            const letter = match[1] || match[4];
+            const number = match[2] || match[3];
+
+            y = letter.toUpperCase().charCodeAt(0) - 65;
+            x = parseInt(number, 10) - 1;
+
+            if (x === undefined || y === undefined) {
+                addMessage('X or Y undefined', ERROR);
+                return;
+            }
+
             if (x < 0 || x >= table.rows.length - 1 || y < 0 || y >= table.rows[0].cells.length - 1) {
                 addMessage('Shoot coordinates out of bounds:', ERROR);
                 return;
             }
+
             return createJSON(commandName, [x, y]);
         }
+
         case 'wait': {
             if (args.length !== 0) {
                 addMessage(`Invalid number of arguments for command: ${commandName}`, ERROR);
                 return;
             }
+
             return createJSON(commandName, []);
         }
+
+        default:
+            addMessage(`Unknown command: ${commandName}`, ERROR);
+    }
+}
+
+function executeMenuCommand(commandName, args) {
+    switch (commandName) {
         case 'help': {
             if (args.length !== 0) {
                 addMessage(`Invalid number of arguments for command: ${commandName}`, ERROR);
                 return;
             }
+
             addMessage('Available commands:', INFO);
-            addMessage('up() - Move up', INFO);
-            addMessage('down() - Move down', INFO);
-            addMessage('left() - Move left', INFO);
-            addMessage('right() - Move right', INFO);
-            addMessage('shoot(x, y) - Shoot at the specified coordinates (e.g., shoot(A, 1))', INFO);
-            addMessage('wait() - Wait for the next turn', INFO);
-            addMessage('help() - Show this help message', INFO);
-            return null;
+            addMessage('up - Move up', INFO);
+            addMessage('down - Move down', INFO);
+            addMessage('left - Move left', INFO);
+            addMessage('right - Move right', INFO);
+            addMessage('shoot A1 - Shoot at the specified coordinates', INFO);
+            addMessage('wait - Wait for the next turn', INFO);
+            addMessage('help - Show this help message', INFO);
+
+            break;
+        }
+        case 'clear':{
+            clearMessages();
+            break;
         }
         default:
             addMessage(`Unknown command: ${commandName}`, ERROR);
@@ -414,13 +442,17 @@ function addMessage(message, type) {
     const line = document.createElement('div');
 
     line.classList.add('output-message', `output-${type}`);
-    line.textContent = message;
+    line.textContent = `[${type.toUpperCase()}] ${message}`;
 
     output.appendChild(line);
 
     output.scrollTop = output.scrollHeight;
 
     return line;
+}
+
+function clearMessages(){
+    output.replaceChildren();
 }
 
 function startSimulation() {

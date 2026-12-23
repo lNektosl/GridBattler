@@ -30,6 +30,7 @@ class GameController
         $player2 = $data['player2'] ?? null;
 
         $grid = $this->gameManager->startGame($player1, $player2);
+        $gameStatus =  $this->gameManager->getGameStatus()->value;
         require __DIR__ . '/../Views/terminal_game.php';
     }
 

@@ -6,7 +6,6 @@
 use App\Model\Entity\Player;
 use App\Model\Entity\Cover;
 use App\Model\Entity\Bullet;
-use App\Model\Tile;
 ?>
 
 <head>
@@ -106,6 +105,7 @@ use App\Model\Tile;
 <script>
     const players = <?= json_encode($players) ?>;
     const covers = <?= json_encode($covers) ?>;
+    let gameStatus = <?= json_encode($gameStatus)?>
 </script>
 
 <script src="/js/script.js"></script>
