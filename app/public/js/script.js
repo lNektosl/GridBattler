@@ -336,9 +336,11 @@ async function renderResult(data) {
 
         if (data.winner) {
             console.log(data.winner);
+            isGameOn = false;
         }
 
         if (data.tie) {
+            isGameOn = false;
             console.log("Draw!");
         }
     }
