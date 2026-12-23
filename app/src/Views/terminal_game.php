@@ -108,6 +108,15 @@ use App\Model\Entity\Bullet;
     let gameStatus = <?= json_encode($gameStatus)?>
 </script>
 
-<script src="/js/script.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/state.js"></script>
+<script src="/js/messages.js"></script>
+<script src="/js/history.js"></script>
+<script src="/js/board.js"></script>
+<script src="/js/render.js"></script>
+<script src="/js/simulation.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/commands.js"></script>
+<script src="/js/main.js"></script>
 
 </html>
