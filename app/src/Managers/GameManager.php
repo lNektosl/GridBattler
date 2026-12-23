@@ -6,6 +6,7 @@ namespace App\Managers;
 
 use App\Model\DTO\EntityDTO;
 use App\Model\Enum\EntityType;
+use App\Model\Enum\GameStatus;
 use App\Services\GridService;
 use App\Model\Entity\Player;
 use App\Model\Action;
@@ -20,6 +21,8 @@ class GameManager
     private Player $p2;
     private GridService $gridService;
     private Simulator $simulator;
+    private GameStatus $gameStatus;
+    private ?EntityDTO $winner;
 
     public function __construct(GridService $gridService)
     {
@@ -28,8 +31,11 @@ class GameManager
 
     public function startGame(string $p1Name, string $p2Name): array
     {
-        if (isset($_SESSION['game'])) {
-            $this->recoverGame();
+        if (
+            isset($_SESSION['game']) &&
+            $_SESSION['game']['gameStatus'] === GameStatus::InProgress->value
+        ) {
+            $this->recoverGame($_SESSION['game']);
             return $this->simulator->getGrid();
         }
         $this->p1 = new Player($p1Name, 1);
@@ -38,17 +44,38 @@ class GameManager
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
         $this->simulator = new Simulator($grid, $this->p1, $this->p2, $bullets);
+        $this->gameStatus = GameStatus::InProgress;
+        $this->winner = null;
         $this->saveGameState();
         return $grid;
     }
 
     public function processComands(array $data): GameAnswerDTO
     {
-        $this->recoverGame();
+        $game = $_SESSION['game'];
+        $this->gameStatus = GameStatus::from($game['gameStatus']);
+        $this->winner = isset($game['winner'])
+            ? EntityDTO::fromArray($game['winner'])
+            : null;
+
+        if ($this->gameStatus === GameStatus::Draw) {
+            return new GameAnswerDTO(
+                [],
+                null,
+                true
+            );
+        }
+        if ($this->gameStatus === GameStatus::Win) {
+            return new GameAnswerDTO(
+                [],
+                $this->winner,
+                false
+            );
+        }
+        $this->recoverGame($game);
         $result = [];
         $commands = $data['commands'] ?? [];
         $tie = false;
-        $winner = null;
 
         $p1Actions = [];
         $p2Actions = [];
@@ -69,30 +96,38 @@ class GameManager
             }
         }
         $result = $this->simulator->simulate($p1Actions, $p2Actions);
-        $this->SaveGameState();
 
         if ($this->p1->isDestroyed() && $this->p2->isDestroyed()) {
             $tie = true;
+            $this->winner=null;
+            $this->gameStatus = GameStatus::Draw;
         } elseif ($this->p1->isDestroyed()) {
-            $winner = new EntityDTO(
+            $this->winner = new EntityDTO(
                 $this->p2->getName(),
                 EntityType::Player->value,
                 2
             );
+            $this->gameStatus = GameStatus::Win;
         } elseif ($this->p2->isDestroyed()) {
-            $winner = new EntityDTO(
+            $this->winner = new EntityDTO(
                 $this->p1->getName(),
                 EntityType::Player->value,
                 1
             );
+            $this->gameStatus = GameStatus::Win;
         }
 
-        return new GameAnswerDTO($result, $winner, $tie);
+
+        $this->saveGameState();
+
+        return new GameAnswerDTO($result, $this->winner, $tie);
     }
 
     private function saveGameState(): void
     {
         $_SESSION['game'] = [
+            'gameStatus' => $this->gameStatus->value,
+            'winner' => $this->winner?->toArray(),
             'grid' => $this->gridService->gridToArray(
                 $this->simulator->getGrid()
             ),
@@ -101,12 +136,16 @@ class GameManager
         ];
     }
 
-    private function recoverGame(): void
+    private function recoverGame(array $game): void
     {
-        $game = $_SESSION['game'];
         $grid = $this->gridService->gridFromArray($game['grid']);
 
-        
+        $this->gameStatus = GameStatus::from($game['gameStatus']);
+        $this->winner = isset($game['winner'])
+            ? EntityDTO::fromArray($game['winner'])
+            : null;
+
+
         $playerHolder = null;
         $playerHolder2 = null;
         $bullets = [];
