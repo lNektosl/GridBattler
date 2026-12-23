@@ -11,7 +11,7 @@
 
 <body>
 
-    <form action="game/start" method="POST">
+    <form action="/game/start" method="POST">
         <input type="text" name="player1">
         <input type="text" name="player2">
         <button type="submit">Start Game</button>
