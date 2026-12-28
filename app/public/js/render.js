@@ -3,7 +3,6 @@ async function renderResult(data) {
 
     for (let i = 0; i < events.length; i++) {
         const e = events[i];
-        const nextEvent = events[i + 1];
         const type = e.target.type;
 
 
@@ -105,6 +104,23 @@ async function blockField() {
             cell.textContent = '#';
             cell.classList.add('cover');
             await sleep(30);
+        }
+    }
+}
+
+function renderBoard(cells) {
+    for (const { x, y, type, playerNum } of cells) {
+        const cell = table.rows[y + 1].cells[x + 1];
+
+        cell.classList.remove('cover');
+        clearTile(x, y);
+
+        if (type === 'player') {
+            movePlayer(x, y, playerNum);
+        } else if (type === 'cover') {
+            cell.textContent = '#';
+            cell.style.color = '';
+            cell.classList.add('cover');
         }
     }
 }

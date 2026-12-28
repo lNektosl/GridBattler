@@ -134,12 +134,18 @@ function executeMenuCommand(commandName, args) {
             addMessage('shoot A1 - Shoot at the specified coordinates', INFO);
             addMessage('wait - Wait for the next turn', INFO);
             addMessage('help - Show this help message', INFO);
+            addMessage('clear - Clear the chat', INFO);
+            addMessage('newgame - Starts a new game', INFO);
 
             break;
         }
         case 'clear':{
             clearMessages();
             break;
+        }
+        case 'newgame':{
+            restartGame();
+            break
         }
         default:
             addMessage(`Unknown command: ${commandName}`, ERROR);

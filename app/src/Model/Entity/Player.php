@@ -82,7 +82,6 @@ class Player extends Entity
 
     public function attemptToMove(string $direction)
     {
-        #todo Some bug with movement
         switch ($direction) {
             case "u":
                 $this->endY--;
@@ -122,5 +121,10 @@ class Player extends Entity
     public function __collision()
     {
         $this->destroyed = true;
+    }
+
+    public function revive()
+    {
+        $this->destroyed = false;
     }
 }

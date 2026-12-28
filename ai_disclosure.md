@@ -7,6 +7,7 @@ Tool: Claude
 - Collision checking: AI caught an ordering bug and suggested the fix
 - Bullet path algorithm: I wrote the first version, AI fixed sign errors
 - Security review and server-side validation (AI suggested the code)
+- used to rewrite my html/css using bootstrap
 
 
 Tool: Generate Commit Message

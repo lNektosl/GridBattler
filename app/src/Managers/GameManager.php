@@ -40,6 +40,24 @@ class GameManager
         }
         $this->p1 = new Player($p1Name, 1);
         $this->p2 = new Player($p2Name, 2);
+        return $this->createGame();
+    }
+
+    public function startNewGame(): array
+    {
+        if (!isset($_SESSION['game']['p1'], $_SESSION['game']['p2'])) {
+            throw new RuntimeException('No players for a new game');
+        }
+        $game = $_SESSION['game'];
+        $this->p1 = Player::fromArray($game['p1']);
+        $this->p2 = Player::fromArray($game['p2']);
+        $this->p1->revive();
+        $this->p2->revive();
+        return $this->createGame();
+    }
+
+    private function createGame()
+    {
         $bullets = [];
         $grid = $this->gridService->createNewGrid(6, 6);
         $this->gridService->placePlayers($grid, $this->p1, $this->p2);
@@ -99,7 +117,7 @@ class GameManager
 
         if ($this->p1->isDestroyed() && $this->p2->isDestroyed()) {
             $tie = true;
-            $this->winner=null;
+            $this->winner = null;
             $this->gameStatus = GameStatus::Draw;
         } elseif ($this->p1->isDestroyed()) {
             $this->winner = new EntityDTO(
@@ -131,12 +149,13 @@ class GameManager
             'grid' => $this->gridService->gridToArray(
                 $this->simulator->getGrid()
             ),
-            'p1Id' => $this->p1->getId(),
-            'p2Id' => $this->p2->getId()
+            'p1' => $this->p1->toArray(),
+            'p2' => $this->p2->toArray()
         ];
     }
 
-    public function getGameStatus():GameStatus{
+    public function getGameStatus(): GameStatus
+    {
         return $this->gameStatus;
     }
 
@@ -149,9 +168,12 @@ class GameManager
             ? EntityDTO::fromArray($game['winner'])
             : null;
 
+        if (!isset($game['p1'], $game['p2'])) {
+            throw new RuntimeException("No Players?");
+        }
+        $this->p1 = Player::fromArray($game['p1']);
+        $this->p2 = Player::fromArray($game['p2']);
 
-        $playerHolder = null;
-        $playerHolder2 = null;
         $bullets = [];
 
         foreach ($grid as $row) {
@@ -163,25 +185,18 @@ class GameManager
                     continue;
                 }
 
-                if (!$occupant instanceof Player) {
+                if ($occupant instanceof Player) {
+                    $player = match ($occupant->getId()) {
+                        $this->p1->getId() => $this->p1,
+                        $this->p2->getId() => $this->p2,
+                    };
+
+                    $tile->clearOccupant([$occupant]);
+                    $tile->addOccupant($player);
                     continue;
-                }
-
-                if ($occupant->getId() === $game['p1Id']) {
-                    $playerHolder = $occupant;
-                }
-
-                if ($occupant->getId() === $game['p2Id']) {
-                    $playerHolder2 = $occupant;
                 }
             }
         }
-        if ($playerHolder === null || $playerHolder2 === null) {
-            throw new RuntimeException("No Players?");
-        }
-
-        $this->p1 = $playerHolder;
-        $this->p2 = $playerHolder2;
 
 
         $this->simulator = new Simulator($grid, $this->p1, $this->p2, $bullets);
