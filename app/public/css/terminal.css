@@ -176,3 +176,38 @@ body {
 .cover {
     color: #60aff4 !important;
 }
+
+
+/* grid text scales with the grid */
+.game-grid {
+    font-size: clamp(12px, 3vh, 28px);
+}
+
+/* 16px stops iPhones zooming in when the input is focused */
+.input {
+    font-size: 16px;
+}
+
+/* short screens, e.g. a phone turned sideways */
+@media (max-height: 500px) {
+    .content {
+        margin-top: 10px;
+        gap: 16px;
+    }
+
+    .topSection_container {
+        height: 70vh;
+    }
+
+    .game-grid {
+        width: min(100%, 70vh);
+    }
+
+    .output_container {
+        height: 35vh;
+    }
+
+    .input_container {
+        height: 48px;
+    }
+}
