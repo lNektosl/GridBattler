@@ -2,6 +2,8 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Controllers\GameController;
+use App\Controllers\MenuController;
+use App\Managers\MenuManager;
 use App\Services\GridService;
 use FastRoute\RouteCollector;
 use function FastRoute\simpleDispatcher;
@@ -42,7 +44,7 @@ $gridService = new App\Services\GridService(
 );
 
 // Manager
-
+$menuManager = new App\Managers\MenuManager();
 $gameManager = new App\Managers\GameManager(
     $gridService
 );
@@ -51,9 +53,11 @@ $gameManager = new App\Managers\GameManager(
 $gameController = new App\Controllers\GameController(
     $gameManager
 );
+$menuController = new App\Controllers\MenuController($menuManager);
 
 $controllers = [
     App\Controllers\GameController::class => $gameController,
+    App\Controllers\MenuController::class => $menuManager,
 ];
 
 switch ($routeInfo[0]) {

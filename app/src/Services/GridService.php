@@ -44,7 +44,7 @@ class GridService
                 continue;
             }
 
-            if ($this->isThereMoreThanNeighbout($x, $y)) {
+            if ($this->wouldCreateLargeCluster($x, $y)) {
                 $attempts++;
                 if ($attempts > 3) {
                     $coverPlaced++;
@@ -55,6 +55,7 @@ class GridService
             $cover = new Cover($x, $y);
             $this->grid[$x][$y]->setOccupant($cover);
             $coverPlaced++;
+            $attempts = 0;
         }
     }
 
@@ -71,7 +72,7 @@ class GridService
         $p1->setEndXY($p1x, count($grid[0]) - 1);
     }
 
-    public function isThereMoreThanNeighbout(int $x, int $y): bool
+    public function wouldCreateLargeCluster(int $x, int $y): bool
     {
         $stack = [[$x, $y]];
         $visited = [];

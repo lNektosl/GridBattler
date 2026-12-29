@@ -80,3 +80,9 @@ code {
 code {
     font-size: inherit;
 }
+
+.banner {
+    color: var(--outline-color);
+    font-size: clamp(8px, 1.6vw, 16px);
+    line-height: 1.2;
+}
