@@ -8,12 +8,3 @@ const ERROR = "error";
 const INFO = "info";
 const SUCCESS = "success";
 const COMMANDS_LIMMIT = 5;
-
-const gameCommands = [
-    'up',
-    'down',
-    'left',
-    'right',
-    'wait',
-    'shoot'
-];

@@ -1,3 +1,5 @@
+const commandHistory = [];
+
 function updateCommandHistory(command) {
     const index = commandHistory.indexOf(command);
  

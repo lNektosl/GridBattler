@@ -1,4 +1,4 @@
-let commands = {};
+let commands = [];
 
 async function initialLoadCommands() {
     const response = await fetch('/api/menu', {
@@ -16,6 +16,28 @@ async function initialLoadCommands() {
     });
 
     document.getElementById('leftList').replaceChildren(...items);
+}
+
+function addCommand() {
+    const parsedCommand = readCommand();
+
+    if (!parsedCommand) {
+        return;
+    }
+
+    const { commandName } = parsedCommand;
+
+    if (commandName === 'clear') {
+        clearMessages();
+        return;
+    }
+
+    if (!commands.includes(commandName)) {
+        addMessage(`Unknown command: ${commandName}`, ERROR);
+        return;
+    }
+
+    addMessage(`Command accepted: ${commandName}`, SUCCESS);
 }
 
 initialLoadCommands();

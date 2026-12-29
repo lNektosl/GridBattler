@@ -65,6 +65,7 @@ __________          __     __   .__
     <script src="/js/history.js"></script>
     <script src="/js/menu.js"></script>
     <script src="/js/parser.js"></script>
+    <script src="/js/main.js"></script>
 </body>
 
 </html>
