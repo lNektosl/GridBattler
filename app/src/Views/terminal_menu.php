@@ -17,7 +17,6 @@
                 <div class="row align-items-center">
 
                     <aside class="col-12 col-md-4 order-2 order-md-1">
-                        <h2 class="h6 text-uppercase panel-title">Commands</h2>
                         <ul class="list-unstyled mb-0" id="leftList"></ul>
                     </aside>
 
@@ -60,10 +59,12 @@ __________          __     __   .__
 
     </main>
 
+    <script src="/js/common.js"></script>
     <script src="/js/config.js"></script>
     <script src="/js/messages.js"></script>
     <script src="/js/history.js"></script>
     <script src="/js/menu.js"></script>
+    <script src="/js/parser.js"></script>
 </body>
 
 </html>

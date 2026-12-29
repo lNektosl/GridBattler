@@ -25,9 +25,11 @@ class GameController
 
     public function gameStart()
     {
+        $test1 = 'test1';
+        $test2 = 'test2';
         $data = $_POST;
-        $player1 = $data['player1'] ?? null;
-        $player2 = $data['player2'] ?? null;
+        $player1 = $data['player1'] ?? $test1; //CHANGe THIS TO NULL
+        $player2 = $data['player2'] ?? $test2;
 
         foreach ([$player1, $player2] as $name) {
             if (!is_string($name) || !preg_match('/^[\p{L}\p{N} _-]{1,20}$/u', $name)) {

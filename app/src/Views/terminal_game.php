@@ -112,6 +112,8 @@ $covers = [];
         let gameStatus = <?= json_encode($gameStatus) ?>;
     </script>
 
+    <script src="/js/common.js"></script>
+    <script src="/js/parser.js"></script>
     <script src="/js/config.js"></script>
     <script src="/js/state.js"></script>
     <script src="/js/messages.js"></script>

@@ -9,6 +9,8 @@ use App\Menu\MainMenu;
 use App\Menu\ProfileMenu;
 use App\Menu\SettingsMenu;
 
+use App\Model\DTO\ComandsDTO;
+
 class MenuManager
 {
     private IMenu $currentMenu;
@@ -17,6 +19,12 @@ class MenuManager
     public function __construct()
     {
         $this->setState($_SESSION['menu'] ?? '/');
+    }
+
+    public function getCommands(): ComandsDTO
+    {
+        $commands = $this->currentMenu->returnCommands();
+        return new ComandsDTO($commands);
     }
 
     private function setState(string $state): void

@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Game status:', gameStatus);
     if (gameStatus == 'inProgress') {

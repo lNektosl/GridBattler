@@ -1,18 +1,11 @@
 function addCommand() {
-    const command = commandInput.value.trim();
 
-    if (command === '') {
-        addMessage('Please enter a command before submitting.', ERROR);
+    const parsedCommand = readCommand();
+
+    if(parsedCommand === null){
         return;
     }
 
-    commandInput.value = '';
-    const parsedCommand = validateCommand(command);
-
-    if (!parsedCommand) {
-        return;
-    }
-    updateCommandHistory(command);
     let json;
     if (gameCommands.includes(parsedCommand.commandName)) {
         if (isGameOn) {
@@ -43,14 +36,7 @@ function addCommand() {
     }
 }
 
-function validateCommand(command) {
-    const parts = command.trim().toLowerCase().split(/\s+/);
 
-    const commandName = parts[0];
-    const args = parts.slice(1);
-
-    return { commandName, args };
-}
 function executeGameCommand(commandName, args) {
     switch (commandName) {
         case 'up':

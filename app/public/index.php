@@ -17,10 +17,14 @@ if (session_status() === PHP_SESSION_NONE) {
  * Define the routes for the application.
  */
 $dispatcher = simpleDispatcher(function (RouteCollector $r) {
-    $r->addRoute('GET', '/game', ['App\Controllers\GameController', 'index']);
+    $r->addRoute('GET', '/', ['App\Controllers\MenuController', 'index']);
+    $r->addRoute('GET', '/{page}', ['App\Controllers\MenuController', 'index']);
     $r->addRoute('POST', '/game/start', ['App\Controllers\GameController', 'gameStart']);
+    $r->addRoute('GET', '/game/start', ['App\Controllers\GameController', 'gameStart']);
+    //API
     $r->addRoute('POST', '/api/commands', ['App\Controllers\GameController', 'processCommands']);
     $r->addRoute('GET', '/api/new', ['App\Controllers\GameController', 'newGame']);
+    $r->addRoute('GET', '/api/menu', ['App\Controllers\MenuController', 'getCommands']);
 });
 
 /**
@@ -57,7 +61,7 @@ $menuController = new App\Controllers\MenuController($menuManager);
 
 $controllers = [
     App\Controllers\GameController::class => $gameController,
-    App\Controllers\MenuController::class => $menuManager,
+    App\Controllers\MenuController::class => $menuController,
 ];
 
 switch ($routeInfo[0]) {
