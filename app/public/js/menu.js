@@ -37,7 +37,7 @@ function addCommand() {
         return;
     }
 
-    addMessage(`Command accepted: ${commandName}`, SUCCESS);
+    addUserMessage(commandName, null);
 }
 
 initialLoadCommands();

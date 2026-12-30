@@ -22,7 +22,7 @@
 
                     <section class="col-12 col-md-8 order-1 order-md-2">
                         <div id="home">
-<pre class="banner">
+                            <pre class="banner">
   ________        .__     .___                       
  /  _____/_______ |__|  __| _/                       
 /   \  ___\_  __ \|  | / __ |                        
@@ -58,6 +58,9 @@ __________          __     __   .__
         </div>
 
     </main>
+    <script>
+        const username = <?= json_encode($_SESSION['username'] ?? null, JSON_HEX_TAG) ?>;
+    </script>
 
     <script src="/js/common.js"></script>
     <script src="/js/config.js"></script>
