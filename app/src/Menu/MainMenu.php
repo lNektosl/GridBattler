@@ -3,7 +3,8 @@ declare(strict_types=1);
 namespace App\Menu;
 
 use App\Interface\IMenu;
-
+use App\Model\DTO\MenuAnswerDTO;
+use App\Model\Enum\MenuState;
 class MainMenu implements IMenu
 {
     public function loadContent(): array
@@ -31,9 +32,13 @@ class MainMenu implements IMenu
         ];
     }
 
-    public function processCommand(string $command): ?string
+    public function processCommand(string $command, array $args): ?MenuAnswerDTO
     {
-        var_dump($command);
-        return $command === 'back' ? '/' : null;
+        switch ($command) {
+            case 'profile':
+                return new MenuAnswerDTO(true, "entering profile", MenuState::PROFILE);
+            default:
+                return null;
+        }
     }
 }

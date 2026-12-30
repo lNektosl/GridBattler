@@ -2,14 +2,19 @@
 declare(strict_types=1);
 namespace App\Model\DTO;
 
-class MenuAnswerDTO{
-    public bool $success;
-    public bool $redirect;
-    public string $output;
+use App\Model\Enum\MenuState;
 
-    public function __construct(bool $success, bool $redirect, string $output){
+class MenuAnswerDTO
+{
+    public bool $success;
+    public string $output;
+    public ?string $nextState;
+
+
+    public function __construct(bool $success, string $output, ?MenuState $nextState)
+    {
         $this->success = $success;
-        $this->redirect = $redirect;
         $this->output = $output;
+        $this->nextState = $nextState?->value;
     }
 }

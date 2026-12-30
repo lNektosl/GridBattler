@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Menu;
 use App\Interface\IMenu;
-
+use App\Model\DTO\MenuAnswerDTO;
 class SettingsMenu implements IMenu
 {
 
@@ -23,8 +23,8 @@ class SettingsMenu implements IMenu
         ];
     }
 
-    public function processCommand(string $command): ?string
+    public function processCommand(string $command, array $args): ?MenuAnswerDTO
     {
-        return $command === 'back' ? '/' : null;
+        return null;
     }
 }

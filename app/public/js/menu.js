@@ -22,6 +22,10 @@ async function LoadCommands() {
 
 LoadCommands();
 
+window.addEventListener('popstate', () => {
+    LoadCommands();
+});
+
 function addCommand() {
     const parsedCommand = readCommand();
 
@@ -58,8 +62,9 @@ async function sendMenuCommand(command, args) {
         if (!response.ok) {
             throw new Error(data.output);
         }
-        if (data.redirect){
-            LoadCommands();
+        if (data.nextState) {
+            history.pushState({}, '', data.nextState);
+            LoadCommands()
         }
         addMessage(data.output, SUCCESS);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Menu;
 
 use App\Interface\IMenu;
+use App\Model\DTO\MenuAnswerDTO;
 
 class GameMenu implements IMenu
 {
@@ -17,15 +18,15 @@ class GameMenu implements IMenu
         return ['back' => 'main menu'];
     }
 
-     public function returnCommandsWithAgs(): array
+    public function returnCommandsWithAgs(): array
     {
         return [
             'back' => 0
         ];
     }
 
-    public function processCommand(string $command): ?string
+    public function processCommand(string $command, array $args): ?MenuAnswerDTO
     {
-        return $command === 'back' ? '/' : null;
+        return null;
     }
 }

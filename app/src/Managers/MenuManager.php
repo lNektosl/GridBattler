@@ -30,7 +30,12 @@ class MenuManager
             return null;
         }
 
-        return new MenuAnswerDTO(true, false, "hi");
+        $result = $this->currentMenu->processCommand($command, $args);
+
+        if($result->nextState){
+            $this->setState($result->nextState);
+        }
+        return $result;
     }
 
     public function getCommands(): ComandsDTO

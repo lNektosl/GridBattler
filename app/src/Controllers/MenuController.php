@@ -18,21 +18,29 @@ class MenuController
     public function index($vars = [])
     {
         $page = $vars['page'] ?? '';
-        $state = '/' . trim($page, '/');
+        $this->setState($page);
 
-        if (in_array($state, ['/', '/profile', '/settings', '/game'], true)) {
-            $_SESSION['menu'] = $state;
-        } else {
-            $_SESSION['menu'] = '/';
-        }
         $motd = "It's a message of today";
         require __DIR__ . '/../Views/terminal_menu.php';
     }
 
     public function getCommands()
     {
+        $page = $vars['page'] ?? '';
+        $this->setState($page);
+
         $commands = $this->menuManager->getCommands();
         echo json_encode($commands);
+    }
+
+    private function setState($page)
+    {
+        $state = '/' . trim($page, '/');
+        if (in_array($state, ['/', '/profile', '/settings', '/game'], true)) {
+            $_SESSION['menu'] = $state;
+        } else {
+            $_SESSION['menu'] = '/';
+        }
     }
 
     public function processCommand()
@@ -46,7 +54,7 @@ class MenuController
 
             if (!is_string($input)) {
                 http_response_code(400);
-                echo json_encode(new MenuAnswerDTO(false, false, "No command"));
+                echo json_encode(new MenuAnswerDTO(false, "No command", null));
                 return;
             }
 
@@ -54,7 +62,7 @@ class MenuController
 
             if ($output === null) {
                 http_response_code(400);
-                echo json_encode(new MenuAnswerDTO(false, false, 'Invalid command'));
+                echo json_encode(new MenuAnswerDTO(false, 'Invalid command', null));
                 return;
             }
 
@@ -62,7 +70,7 @@ class MenuController
 
         } catch (\JsonException $e) {
             http_response_code(400);
-            echo json_encode(new MenuAnswerDTO(false, false, 'Invalid JSON'));
+            echo json_encode(new MenuAnswerDTO(false, 'Invalid JSON', null));
         }
     }
 }
