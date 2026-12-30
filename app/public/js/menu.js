@@ -1,6 +1,6 @@
 let commands = [];
 
-async function initialLoadCommands() {
+async function LoadCommands() {
     const response = await fetch('/api/menu', {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
@@ -20,6 +20,8 @@ async function initialLoadCommands() {
     document.getElementById('leftList').replaceChildren(...items);
 }
 
+LoadCommands();
+
 function addCommand() {
     const parsedCommand = readCommand();
 
@@ -27,7 +29,7 @@ function addCommand() {
         return;
     }
 
-    const { commandName } = parsedCommand;
+    const { commandName, args } = parsedCommand;
 
     if (commandName === 'clear') {
         clearMessages();
@@ -38,8 +40,31 @@ function addCommand() {
         addMessage(`Unknown command: ${commandName}`, ERROR);
         return;
     }
-
-    addUserMessage(commandName, null);
+    sendMenuCommand(commandName, args);
+    addUserMessage([commandName, ...args].join(' '));
 }
 
-initialLoadCommands();
+async function sendMenuCommand(command, args) {
+    try {
+        const response = await fetch('/api/menuCommand', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ command, args })
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.output);
+        }
+        if (data.redirect){
+            LoadCommands();
+        }
+        addMessage(data.output, SUCCESS);
+
+    } catch (error) {
+        console.error('Error sending command:', error);
+        addMessage(error.message, ERROR);
+    }
+}

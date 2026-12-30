@@ -41,27 +41,28 @@ class MenuController
 
         try {
             $data = json_decode(file_get_contents('php://input'), true, 512, JSON_THROW_ON_ERROR);
-            $input = $data['сommand'] ?? null;
+            $input = $data['command'] ?? null;
+            $args = $data['args'] ?? [];
 
             if (!is_string($input)) {
                 http_response_code(400);
-                echo json_encode(new MenuAnswerDTO(false, "No command"));
+                echo json_encode(new MenuAnswerDTO(false, false, "No command"));
                 return;
             }
 
-            $output = $this->menuManager->processCommand($input);
+            $output = $this->menuManager->processCommand($input, $args);
 
             if ($output === null) {
                 http_response_code(400);
-                echo json_encode(new MenuAnswerDTO(false, 'Invalid command'));
+                echo json_encode(new MenuAnswerDTO(false, false, 'Invalid command'));
                 return;
             }
 
-            echo json_encode(new MenuAnswerDTO(false, $output));
+            echo json_encode($output);
 
         } catch (\JsonException $e) {
             http_response_code(400);
-            echo json_encode(new MenuAnswerDTO(false, 'Invalid JSON'));
+            echo json_encode(new MenuAnswerDTO(false, false, 'Invalid JSON'));
         }
     }
 }

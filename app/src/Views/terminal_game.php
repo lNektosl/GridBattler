@@ -110,8 +110,9 @@ $covers = [];
         const players = <?= json_encode($players) ?>;
         const covers = <?= json_encode($covers) ?>;
         let gameStatus = <?= json_encode($gameStatus) ?>;
+        const username = <?= json_encode($_SESSION['username'] ?? null, JSON_HEX_TAG) ?>;
     </script>
-    
+
     <script src="/js/config.js"></script>
     <script src="/js/common.js"></script>
     <script src="/js/parser.js"></script>

@@ -10,6 +10,7 @@ use App\Menu\ProfileMenu;
 use App\Menu\SettingsMenu;
 
 use App\Model\DTO\ComandsDTO;
+use App\Model\DTO\MenuAnswerDTO;
 
 class MenuManager
 {
@@ -21,35 +22,15 @@ class MenuManager
         $this->setState($_SESSION['menu'] ?? '/');
     }
 
-    public function processCommand(string $input): ?array
+    public function processCommand(string $command, array $args): ?MenuAnswerDTO
     {
-        $command = $this->parseCommand($input);
-        if ($command == null) {
-            return null;
-        }
-        return ["message" => "hi"];
-    }
-
-    private function parseCommand(string $input): ?array
-    {
-        $parts = preg_split('/\s+/', trim($input), -1, PREG_SPLIT_NO_EMPTY);
-
-        if ($parts === []) {
-            return null;
-        }
-
-        $command = strtolower(array_shift($parts));
         $allowed = $this->currentMenu->returnCommandsWithAgs();
 
-        if (!array_key_exists($command, $allowed)) {
+        if (!array_key_exists($command, $allowed) || count($args) !== $allowed[$command]) {
             return null;
         }
 
-        if (count($parts) !== $allowed[$command]) {
-            return null;
-        }
-
-        return ['command' => $command, 'args' => $parts];
+        return new MenuAnswerDTO(true, false, "hi");
     }
 
     public function getCommands(): ComandsDTO
