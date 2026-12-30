@@ -6,13 +6,21 @@ use App\Interface\IMenu;
 class SettingsMenu implements IMenu
 {
 
-    public function loadContent(): array{
+    public function loadContent(): array
+    {
         return [];
     }
 
     public function returnCommands(): array
     {
         return ['back' => 'main menu'];
+    }
+
+    public function returnCommandsWithAgs(): array
+    {
+        return [
+            'back' => 0
+        ];
     }
 
     public function processCommand(string $command): ?string

@@ -11,7 +11,9 @@ async function initialLoadCommands() {
     const items = Object.entries(data.commands).map(([name, description]) => {
         commands.push(name);
         const li = document.createElement('li');
-        li.textContent = `${name} - ${description}`;
+        const code = document.createElement('code');
+        code.textContent = name;
+        li.append(code, ` ${description}`);
         return li;
     });
 

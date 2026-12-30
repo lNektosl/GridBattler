@@ -25,6 +25,7 @@ $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     $r->addRoute('POST', '/api/commands', ['App\Controllers\GameController', 'processCommands']);
     $r->addRoute('GET', '/api/new', ['App\Controllers\GameController', 'newGame']);
     $r->addRoute('GET', '/api/menu', ['App\Controllers\MenuController', 'getCommands']);
+    $r->addRoute('POST', '/api/menuCommand', ['App\Controllers\MenuController', 'processCommand']);
 });
 
 /**

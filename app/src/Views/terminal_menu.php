@@ -16,11 +16,11 @@
             <div class="card-body">
                 <div class="row align-items-center">
 
-                    <aside class="col-12 col-md-4 order-2 order-md-1">
+                    <aside class="col-12 col-md-3 offset-md-1 order-2 order-md-1">
                         <ul class="list-unstyled mb-0" id="leftList"></ul>
                     </aside>
 
-                    <section class="col-12 col-md-8 order-1 order-md-2">
+                    <section class="col-12 col-md-7 offset-md-1 order-1 order-md-2">
                         <div id="home">
                             <pre class="banner">
   ________        .__     .___                       
@@ -37,7 +37,7 @@ __________          __     __   .__
  |______  /(____  /|__|   |__|  |____/ \___  >|__|   
         \/      \/                         \/        
 </pre>
-                            <p class="mb-0">MOTD: <?= htmlspecialchars($motd, ENT_QUOTES, 'UTF-8') ?></p>
+                            <p class="mb-0"><?= htmlspecialchars($motd, ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                         <h1 class="h4 panel-title d-none" id="menuTitle"></h1>
                     </section>

@@ -7,6 +7,7 @@ interface IMenu
 {
     public function loadContent(): array;
     public function returnCommands(): array;
+    public function returnCommandsWithAgs(): array;
     public function processCommand(string $command): ?string;
 
 }

@@ -15,6 +15,13 @@ class ProfileMenu implements IMenu
         return ['back' => 'main menu'];
     }
 
+        public function returnCommandsWithAgs(): array
+    {
+        return [
+            'back' => 0
+        ];
+    }
+
     public function processCommand(string $command): ?string
     {
         return $command === 'back' ? '/' : null;
